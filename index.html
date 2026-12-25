@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; script-src 'self' 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com/gtm.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self'; font-src 'self'; manifest-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; upgrade-insecure-requests">
 <!-- Online analytics -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL2FTL3Q"></script>
 <script>
@@ -38,7 +40,7 @@
  <img id="komitchie-a" src="image/02_komitchie.png" alt="">
  <img id="komitchie-b" src="image/03_komitchie.png" alt="">
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<svg class="symbols" aria-hidden="true"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></symbol>
 <symbol id="aud" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 8Q19 12 16 16M19 5Q25 12 19 19"/></symbol>
@@ -78,7 +80,7 @@
 <button class="main" id="primary"></button>
 <button id="back">タイトルへ</button>
 <div class="credits">
-  <p class="version-note">Ver.1.01 : 2026.12.26 Updated　アクセス解析を追加</p>
+  <p class="version-note">Ver.1.02 : 2026.12.26 Updated　セキュリティ対策</p>
   <footer class="page-footer">
     <p>©再生の道／みっちー&こみっちー</p>
     <p>非公式／Created with AI</p>

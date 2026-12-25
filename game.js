@@ -18,7 +18,11 @@ document.fonts.load('30px Pop',document.title).then(resize);
 resize();
 const panel=$('#panel'),keys=new Set();
 let record=0,tipTime=0,stick=null,whistleHeld=false,last=0;
-try{record=Number(localStorage.getItem('micchiDiveBest'))||0}catch{}
+try{
+ const saved=localStorage.getItem('micchiDiveBest');
+ const maxScore=spawn.reduce((sum,[,,id])=>sum+kinds[id].pt,0);
+ if(saved&&/^\d+$/.test(saved)&&Number(saved)<=maxScore&&Number(saved)%10===0)record=Number(saved)
+}catch{}
 $('.record').textContent=record;
 function setMode(next){
  mode=next;document.body.dataset.mode=next;
@@ -61,7 +65,9 @@ function finish(){
   try{localStorage.setItem('micchiDiveBest',record)}catch{}
  }
  const team=dives.filter(a=>a.wet&&a.p!==player).map(a=>a.p);
- $('#summary').innerHTML=team.length+' 匹とダイブ！<strong>'+score+' pt</strong>ベスト '+record+' pt';
+ const points=document.createElement('strong');
+ points.textContent=score+' pt';
+ $('#summary').replaceChildren(team.length+' 匹とダイブ！',points,'ベスト '+record+' pt');
  modal(team.length===spawn.length?'全員でダイブ！':best?'ベスト更新！':'ダイブ成功！','もう一度',team);
  se('finish')
 }

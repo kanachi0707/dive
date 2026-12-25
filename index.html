@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>みっちーのあつめてダイブ</title>
+<meta name="description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta name="theme-color" content="#70d8ff">
+<meta name="apple-mobile-web-app-title" content="あつめてダイブ">
+<link rel="canonical" href="https://dive.kanachi.art/">
+<link rel="apple-touch-icon" href="./image/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta property="og:title" content="みっちーのあつめてダイブ">
+<meta property="og:description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dive.kanachi.art/">
+<meta property="og:image" content="https://dive.kanachi.art/image/OGP.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="みっちーのあつめてダイブ">
+<meta name="twitter:description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta name="twitter:image" content="https://dive.kanachi.art/image/OGP.jpg">
+<link rel="icon" href="micchi.svg">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-mode="home">
+<div hidden>
+ <img id="mitchie" src="image/01_mitchie.png" alt="">
+ <img id="komitchie-a" src="image/02_komitchie.png" alt="">
+ <img id="komitchie-b" src="image/03_komitchie.png" alt="">
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></symbol>
+<symbol id="aud" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 8Q19 12 16 16M19 5Q25 12 19 19"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 9L22 15M16 15L22 9"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15" stroke-width="3"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5"/></symbol>
+<symbol id="crown" viewBox="0 0 32 26"><path d="M5 19L2 5L10 11L16 2L22 11L30 5L27 19Z M6 23H26" fill="#ffda32" stroke="#ef9124" stroke-width="2.6"/><circle cx="16" cy="13" r="2" fill="#fff" stroke="none"/></symbol>
+<symbol id="call" viewBox="0 0 32 32"><path d="M4 11H29V17H19A8 8 0 1 1 4 11Z" fill="#ffec9e"/><circle cx="11" cy="18" r="3"/><path d="M14 6V2M19 7L22 3M9 7L6 3"/></symbol>
+</defs></svg>
+<canvas id="world" aria-label="南極の雪原"></canvas>
+<div id="home">
+<h1>みっちーのあつめてダイブ</h1>
+<div class="best badge"><svg><use href="#crown"/></svg>ベスト <span class="record">0</span><small>pt</small></div>
+<nav><button class="main" id="start"><svg><use href="#play"/></svg>スタート</button>
+<button id="guide"><svg><use href="#book"/></svg>あそびかた</button></nav>
+</div>
+<div id="stats">
+<div class="badge"><canvas id="friend" width="100" height="100"></canvas><b id="count">0</b><small id="total"></small><i></i><strong id="points">0</strong><small>pt</small></div>
+</div>
+<div id="tools">
+<button id="audio" class="round" aria-label="効果音" aria-pressed="true"><svg><use href="#aud"/></svg></button>
+<button id="screen" class="round" aria-label="全画面表示"><svg><use href="#full"/></svg></button>
+<button id="pause" class="round" aria-label="一時停止"><svg><use href="#stop"/></svg></button>
+</div>
+<div id="controls">
+<div id="tip" role="status"></div>
+<div class="keyhint"><kbd>↑ ↓ ← →</kbd> 移動　<kbd>スペース</kbd> 笛で集合</div>
+<button id="whistle"><svg><use href="#call"/></svg>集合</button>
+<button id="jump" class="main" hidden>飛び込む！</button>
+</div>
+<dialog id="panel">
+<h2></h2><div id="info"><p>近づくとペンギンがついてくるよ。<br>離れすぎると、はぐれるから気をつけて！</p>
+<p>矢印キー・WASDやドラッグで移動。<br>「集合」かスペースで仲間を呼び寄せよう。<br>長押しでゆっくり歩くと、氷の上も滑らないよ。</p>
+<p>高得点の子ほど足が遅いよ。<br>右の赤い旗で「飛び込む！」か Enter キー。<br>一緒に飛び込んだ子の合計がスコアだよ。</p></div>
+<div id="summary"></div>
+<div id="kinds"></div>
+<button class="main" id="primary"></button>
+<button id="back">タイトルへ</button>
+<div class="credits">
+  <p class="version-note">Ver.1.00 : 2026.12.26 Created</p>
+  <footer class="page-footer">
+    <p>©再生の道／みっちー&こみっちー</p>
+    <p>非公式／Created with AI</p>
+    <p>Created by <a href="https://x.com/kanachi0707" target="_blank" rel="noreferrer">@kanachi0707</a></p>
+  </footer>
+</div>
+</dialog>
+<script src="art.js"></script>
+<script src="models.js"></script>
+<script src="dive.js"></script>
+<script src="landscape.js"></script>
+<script src="island.js"></script>
+<script src="se.js"></script>
+<script src="flock.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

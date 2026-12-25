@@ -1,0 +1,8 @@
+test/
+node_modules/
+design/
+build.cjs
+/*.zip
+/*.wav
+/みっちー*.html
+/キャラクター設計図.html

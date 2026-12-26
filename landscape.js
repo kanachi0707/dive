@@ -130,6 +130,9 @@ function splashLines(x,y,s){
  }
  end()
 }
+function coverMitchie(x,y,size){
+ bird(-1,x,y,size,0,0,.23,true,'',undefined,0,{fin:()=>-.35})
+}
 function coverActors(t){
  const {u,tall,edge,surface,horizon}=coverLayout();
  for(let i=0;i<26;i++){
@@ -152,8 +155,7 @@ function coverActors(t){
   bird(id,x,y-h*.49-air-abs(sin(p))*5,h,.75,sin(p),.10+.045*cos(p),false,id===1?'happy':sin(p*.46)>.991?'blink':'',null,1)
  });
  const x=tall?138:129,y=-128+8*sin(2.4*t);
- at(x,y);
- bird(-1,0,0,266,0,0,.23,true,'',undefined,0,{fin:()=>-.35});
- end();end();
+ coverMitchie(x,y,266);
+ end();
  snow(t,62)
 }

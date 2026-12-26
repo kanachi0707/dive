@@ -4,6 +4,9 @@ const depth=.78;
 function setSea(){
  sea=layer(()=>{
   water(0,H,W);
+  if(stage.number===9){
+   rect(0,0,W,H,gradient(0,H,"#142464","#493d98","#234891"));auroraBand(W,H*.35);auroraBand(W,H*.91)
+  }
   for(let i=0;i<11;i++)floe(W*rand(i*19),H*rand(i+52),(.31+rand(i)*.7)*min(1,W/630))
  })
 }
@@ -13,12 +16,21 @@ function cameraStep(dt){
  const team=followers();
  const lag=team.reduce((worst,p)=>abs(p.x-player.x)>abs(worst)?p.x-player.x:worst,0);
  const shift=clamp((abs(lag)-140)/195);
- const targetZoom=mix(normal,min(normal,W/624),shift);
+ const targetZoom=mix(normal,min(normal,W/624),shift)*(1-clamp((team.length-18)/85)*.28);
  zoom=mix(targetZoom,min(W/818,H/650,1.9),f);
  const x=mix(player.x+mix(min(52,W*.075/zoom),lag*.32,shift),lip+205,f),y=mix(player.y,mid-38,f);
  if(!camera)camera={x,y};
  camera.x=mix(camera.x,x,1-Math.exp(-dt*8));
  camera.y=mix(camera.y,y,1-Math.exp(-dt*9))
+}
+function newBadge(x,top){
+ const s=clamp(zoom,.84,1.2)/zoom;
+ at(x,top-17*s,s);
+ const bubble='M-14 -10H14A10 10 0 0 1 14 10H4L0 14L-4 10H-14A10 10 0 0 1-14 -10Z';
+ c.lineJoin='round';
+ shape(bubble,'#d93259','#fff',2.4);
+ textAt('New!',0,-.7,13,'white');
+ end()
 }
 function drawActor(p){
  const me=p===player,sz=actorSize(p),x=p.x,y=p.y*depth;
@@ -26,13 +38,11 @@ function drawActor(p){
  const phase=me?player.step:t*15+p.phase;
  const walk=p.moving?sin(phase):.15*sin(phase*.2+t*3);
  const jump=p.hop?sin(p.hop/.36*PI)*20:0;
- contact(x,y+1,sz);
- if(!me&&p.joined)oval(x,y,sz*.47,sz*.18,null,0,'#20bdac',2.8);
+ if(!me&&p.id===HAWK)shine(x+24,y-70,9+5*sin(t*4),'#ffae31');
  const by=y-.5*sz-abs(walk)*4-jump;
  bird(me?-1:p.id,x,by,sz,p.dir,walk,me||p.id>=4?0:walk*.09,false,jump?'happy':sin(t*2.4+(p.phase||0))>.995?'blink':'',p.item,p.stride,null,p.idle);
- if(mode==='play'&&me){
-  at(x,by-63+3*sin(t*4));shape('M-11 -5H11L0 7Z','#fc516b','#fff',3.3);end()
- }else if(mode==='play'&&p.joined&&dist(p,player)>warning){
+ if(mode==='play'&&!me&&isNewFriend(p))newBadge(x,y-sz*(p.item==null?1.05:1.24));
+ if(mode==='play'&&p.joined&&dist(p,player)>warning){
   oval(x,by-42,12,12,'#ff5b5b',0,'white',2);textAt('!',x,by-43,16,'#fff')
  }
 }
@@ -61,6 +71,7 @@ function renderRound(){
  for(const [x,y,w,h] of pools){
   for(let i=0;i<6;i++)shine(x+w*.7*sin(i*7),y*depth+h*.56*cos(i*2),6+5*sin(t*3+i))
  }
+ drawChannels();drawLanterns();drawTrail();
  for(const f of tracks)oval(f.x,f.y*depth,5,3,'rgba(72,153,216,'+f.life*.11+')');
  const birds=[player,...flock];
  // Keep the player and stragglers visible through foreground scenery.
@@ -72,12 +83,31 @@ function renderRound(){
   }}
  }
  const objects=obstacles.map(([x,y,r])=>scenery(x,y,r,2.5*r,()=>crystal(x,y*depth,r*.022)));
- for(let y of [619,903])objects.push(scenery(lip-90,y,58,152,()=>flag(lip-128,y*depth)));
- for(const p of birds)objects.push({x:p.x,y:p.y+(p.flying?230:0),draw:()=>drawActor(p)});
+ // Raised ice covers the ground marks and birds behind it. Long walls can
+ // cross the viewport even when their starting point is off screen.
+ if(island.maze)objects.push(...island.maze);
+ for(let y of [mid-141,mid+143])objects.push(scenery(lip-90,y,58,152,()=>flag(lip-128,y*depth)));
+ // Shadows and rings sit on the snow, below every character in the flock.
+ const reachX=W/zoom/2+180,reachY=(H/zoom/2+300)/depth;
+ const visible=(x,y,u=x,v=y)=>u>camera.x-reachX&&x<camera.x+reachX&&v>camera.y-reachY&&y<camera.y+reachY;
+ for(const p of birds){
+  const y=p.y+(p.flying?230:0);
+  if(!visible(p.x,y))continue;
+  if(!p.pose){
+   const sz=actorSize(p);
+   contact(p.x,p.y*depth+1,sz);
+   if(p.joined)oval(p.x,p.y*depth,sz*.47,sz*.18,null,0,'#20bdac',2.8)
+  }
+  objects.push({x:p.x,y,draw:()=>drawActor(p)})
+ }
  objects.sort((a,b)=>a.y-b.y).forEach(obj=>{
-  if(abs(obj.x-camera.x)<W/zoom/2+180&&abs(obj.y-camera.y)*depth<H/zoom/2+300)obj.draw()
+  if(visible(obj.x,obj.y,obj.u,obj.v))obj.draw()
  });
- effects.forEach(drawEffect);end();snow(t,47);
+ if(mode==='play'){
+  at(player.x,player.y*depth-actorSize(player)*.5-63+3*sin(t*4));
+  shape('M-11 -5H11L0 7Z','#fc516b','#fff',3.3);end()
+ }
+ effects.forEach(drawEffect);end();drawWeather();snow(t,47);
  if(mode==='play'){
   miniMap(player,flock);
   if(stick){
@@ -85,4 +115,32 @@ function renderRound(){
    oval(stick.x+stick.dx*40,stick.y+stick.dy*40,19,19,'#fff',0,'#235390',2)
   }
  }
+}
+
+// A quiet tableau behind the final results.
+function endingScene(){
+ return layer(()=>{
+  const horizon=H*.66;
+  rect(0,0,W,H,gradient(0,horizon,'#171c51','#4251a0','#a78adb','#ffddae'));
+  auroraBand(W,horizon*.5);
+  for(let i=0;i<13;i++)mountain(i*W/12,horizon,.4+rand(i)*H/930,'#aca4e9','#6e7dc8');
+  rect(0,horizon,W,H-horizon,gradient(horizon,H,'#93cff8','#234a96'));
+  for(let i=0;i<100;i++)oval(W*rand(i+15),horizon+rand(i+133)*(H-horizon),rand(i)*50,2,'#f8edff75');
+  for(let j=0;j<2;j++){
+   const center=W*(j?.84:.16),s=min(W/1220,H/780);
+   floe(center,H*.81,2.6*s);
+   for(let i=0;i<3;i++){
+    const id=[[0,-1,4],[5,3,2]][j][i],size=i===1?156:85;
+    bird(id,center+(i-1)*104*s,H*.804-size*s*.5,size*s,0,0,0,false,'happy',id===4?22:id===5?23:null,0,null,poseDelay+.33)
+   }
+  }
+ })
+}
+function renderEnding(now){
+ c.drawImage(bg,0,0,W,H);
+ for(let i=0;i<80;i++){
+  const size=1+rand(i)*6;
+  shine(rand(i+90)*W,rand(i+50)*H*.6,size*(1+.6*sin(now*.002+i)),i%3?'white':'#ffe481',.15)
+ }
+ snow(now*.0004,42)
 }

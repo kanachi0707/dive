@@ -1,8 +1,40 @@
 "use strict";
+// Decode once during the title screen, independently of the music and mute state.
+const seSamples={
+ tap:{file:'sound/SE/決定ボタンを押す50.mp3',volume:.46,duration:.12},
+ start:{file:'sound/SE/決定ボタンを押す41.mp3',volume:.55},
+ join:{file:'sound/SE/パッ.mp3',volume:.48,offset:.01,duration:.24,repeatGap:.14,repeatVolume:.30},
+ call:{file:'sound/SE/警官のホイッスル2.mp3',volume:.16},
+ lost:{file:'sound/SE/ニュッ2.mp3',volume:.34},
+ pose:{file:'sound/SE/キラッ2.mp3',volume:.40},
+ ready:{file:'sound/SE/警官のホイッスル1.mp3',volume:.16},
+ splash:{file:'sound/SE/水面に石投げ2.mp3',volume:.83,offset:.228},
+ drop:{file:'sound/SE/水をバシャッとかける1.mp3',volume:.33,repeatGap:.16,repeatVolume:.21},
+ surface:{file:'sound/SE/水面に浮かび上がる.mp3',volume:.42,offset:.064},
+ gust:{file:'sound/SE/風が吹く1_吹雪.mp3',volume:.64},
+ finish:{file:'sound/SE/レベルアップ.mp3',volume:.42}
+};
+for(const [name,clip] of Object.entries(seSamples)){
+ const url=new URL(clip.file,document.currentScript.src||document.baseURI);
+ clip.ready=fetch(url)
+  .then(response=>{
+   if(!response.ok)throw Error('SE HTTP '+response.status);
+   return response.arrayBuffer()
+  })
+  .then(bytes=>new OfflineAudioContext(2,1,44100).decodeAudioData(bytes))
+  .then(buffer=>{clip.buffer=buffer})
+  .catch(error=>{clip.buffer=null;console.warn('効果音を読み込めませんでした',name,error)})
+}
+
+// Reuse the decoded departure sound for rewards and ice bridges.
+const seVariants={star:{source:'start',volume:.38},bridge:{source:'start',volume:.55}};
+function sampleFor(name){return seSamples[seVariants[name]?.source??name]}
+
 // Short, gesture-driven sounds. One noise buffer serves the whistle, air and water.
-function makeEffects(ctx){
+function makeEffects(ctx,volume=1){
  const out=ctx.createGain();
- out.connect(ctx.destination);
+ out.gain.value=volume;
+ out.connect(ctx===audio&&audioBus?audioBus:ctx.destination);
  const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*1.2),ctx.sampleRate);
  const data=noise.getChannelData(0);
  let seed=74;
@@ -11,12 +43,34 @@ function makeEffects(ctx){
   data[i]=seed/2147483648-1
  }
  const last=new Map();
- let drops=0,pops=0;
+ let drops=0,pops=0,callGain=null;
  function play(name,id=0,now=ctx.currentTime){
   // Merge simultaneous catches and soften quick repetitions in a long dive.
   const gap=now-(last.get(name)??-Infinity);
   if(gap<({join:.045,lost:.24,skid:.7,drop:.045}[name]??0))return;
   last.set(name,now);
+  if(name==='ready'&&callGain){
+   // A last-minute gathering whistle should not compete with the dive cue.
+   callGain.setTargetAtTime(0,now,.012);callGain=null
+  }
+  const clip=sampleFor(name);
+  if(clip?.buffer){
+   const sample=ctx.createBufferSource(),level=ctx.createGain();
+   sample.buffer=clip.buffer;
+   level.gain.value=gap<(clip.repeatGap??0)?clip.repeatVolume:(seVariants[name]?.volume??clip.volume);
+   if(name==='call')callGain=level.gain;
+   // Leave room for the jump at 0.67 seconds and retain the whistle's tail.
+   if(name==='ready')level.gain.setTargetAtTime(.02,now+.54,.095);
+   sample.connect(level);level.connect(out);
+   const offset=clip.offset??0;
+   sample.start(now,offset,clip.duration??(clip.buffer.duration-offset));
+   if(name==='gust')return ()=>{
+    level.gain.setTargetAtTime(0,ctx.currentTime,.012);
+    sample.stop(ctx.currentTime+.06)
+   };
+   return
+  }
+  // Keep the synthesized cues if a file is unavailable.
   function voice(offset,duration,volume,attack,hold=0){
    const g=ctx.createGain(),start=now+offset,stop=start+duration;
    g.gain.setValueAtTime(0,start);
@@ -53,6 +107,9 @@ function makeEffects(ctx){
   }
   switch(name){
    case 'tap':pop(0,770,.105);break;
+   case 'star':glint(0,1150,.064);break;
+   case 'gust':puff(0,1.15,.06,1000,320,.46);break;
+   case 'bridge':
    case 'start':
     pop(0,410,.15);pop(.105,795,.135);
     tone(.16,.32,.054,670,[[.065,1190],[.105,1120]],'triangle',.04);break;
@@ -104,24 +161,66 @@ function makeEffects(ctx){
     glint(.146,1330,.077);glint(.215,1900,.048);break
   }
  }
- return {play,mute(){
+ return {play,setVolume(value){
+  out.gain.setTargetAtTime(value,ctx.currentTime,.008)
+ },mute(){
   out.gain.setTargetAtTime(0,ctx.currentTime,.003);
   setTimeout(()=>out.disconnect(),55)
  }}
 }
-let audio,bank;
+let audio,bank,audioBus;
+// Percentages scale the original mix, preserving the balance between effects.
+const soundLevels={bgm:{on:true,volume:100},se:{on:true,volume:100}};
+function soundLevel(channel){
+ const setting=soundLevels[channel];
+ return setting.on?setting.volume/100:0
+}
+function syncEffects(){
+ const level=soundLevel('se');
+ if(!audio||!level||$('#audio').getAttribute('aria-pressed')!=='true'){
+  bank?.mute();bank=null;return
+ }
+ if(!bank)bank=makeEffects(audio,level);
+ else bank.setVolume(level)
+}
+function setSessionType(type){
+ try{
+  const session=navigator.audioSession;
+  if(session&&session.type!==type)session.type=type
+ }catch{} // The browser may provide a read-only audio session.
+}
 function unlock(){
  if(!window.AudioContext||$('#audio').getAttribute('aria-pressed')!=='true')return;
- audio??=new AudioContext();
+ if(!audio){
+  setSessionType('ambient');
+  audio=new AudioContext();
+  audioBus=audio.createGain();
+  audioBus.connect(audio.destination)
+ }
  if(audio.state==='suspended')audio.resume();
- bank??=makeEffects(audio)
+ if(!bank)syncEffects()
 }
-function se(name,id){bank?.play(name,id)}
+function se(name,id){
+ if(!bank)return;
+ const clip=sampleFor(name);
+ if(clip&&clip.buffer===undefined){
+  const pending=bank;
+  clip.ready.then(()=>{if(bank===pending)pending.play(name,id)});
+  return
+ }
+ bank.play(name,id)
+}
 $('#audio').onclick=e=>{
  const button=$('#audio'),enabled=button.getAttribute('aria-pressed')!=='true';
  if(e.detail)button.blur();
  button.setAttribute('aria-pressed',String(enabled));
  $('#audio use').setAttribute('href',enabled?'#aud':'#silent');
- if(enabled){unlock();se('tap')}
- else{bank?.mute();bank=null}
+ if(enabled){
+  unlock();
+  if(audioBus)audioBus.gain.value=1;
+  se('tap')
+ }else{
+  if(audioBus)audioBus.gain.value=0;
+  bank?.mute();bank=null
+ }
 };

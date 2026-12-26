@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; script-src 'self' 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com/gtm.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self'; font-src 'self'; manifest-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; upgrade-insecure-requests">
 <!-- Online analytics -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL2FTL3Q"></script>
@@ -14,14 +14,18 @@
 <!-- End online analytics -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>みっちーのあつめてダイブ</title>
-<meta name="description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta name="description" content="南極の全10ステージで仲間を集めて、みんなで海へダイブ！ 星を集めながら100羽の大雪原を目指そう。">
 <meta name="theme-color" content="#70d8ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="みっちーと仲間たちが南極の海へダイブ">
+<meta name="twitter:image:alt" content="みっちーのあつめてダイブ">
 <meta name="apple-mobile-web-app-title" content="あつめてダイブ">
 <link rel="canonical" href="https://dive.kanachi.art/">
-<link rel="apple-touch-icon" href="./image/apple-touch-icon.png">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./image/apple-touch-icon.png?v=2">
+<link rel="manifest" href="./manifest.webmanifest?v=2">
 <meta property="og:title" content="みっちーのあつめてダイブ">
-<meta property="og:description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta property="og:description" content="南極の全10ステージで仲間を集めて、みんなで海へダイブ！ 星を集めながら100羽の大雪原を目指そう。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dive.kanachi.art/">
 <meta property="og:image" content="https://dive.kanachi.art/image/OGP.jpg">
@@ -29,12 +33,24 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="みっちーのあつめてダイブ">
-<meta name="twitter:description" content="南極でペンギンを集めて、みんなで海へダイブ！ はぐれないように38匹を連れていこう。">
+<meta name="twitter:description" content="南極の全10ステージで仲間を集めて、みんなで海へダイブ！ 星を集めながら100羽の大雪原を目指そう。">
 <meta name="twitter:image" content="https://dive.kanachi.art/image/OGP.jpg">
-<link rel="icon" href="micchi.svg">
-<link rel="stylesheet" href="game.css">
+<link rel="icon" type="image/svg+xml" href="micchi.svg?v=2">
+<link rel="stylesheet" href="game.css?v=211">
 </head>
 <body data-mode="home">
+<section id="loading" aria-label="ゲームの読み込み">
+ <img class="load-snow" src="image/loading-snow.webp" alt="">
+ <img class="load-title" src="image/loading-title.webp" alt="みっちーのあつめてダイブ">
+ <div class="load-walk"><img src="image/loading-walk.webp" alt=""></div>
+ <div class="load-status">
+  <div role="status" id="load-label">よみこみ中…</div>
+  <progress id="load-bar" aria-labelledby="load-label" value="0" max="100"></progress>
+  <span id="load-percent">0%</span>
+  <a href="" id="load-retry">再読み込み</a>
+ </div>
+</section>
+<div id="game" hidden inert>
 <div hidden>
  <img id="mitchie" src="image/01_mitchie.png" alt="">
  <img id="komitchie-a" src="image/02_komitchie.png" alt="">
@@ -45,42 +61,110 @@
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></symbol>
 <symbol id="aud" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 8Q19 12 16 16M19 5Q25 12 19 19"/></symbol>
 <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 9L22 15M16 15L22 9"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 1.8.8 2.3-1.5 2.5 3-1.6 2.3.5 1.6 2.4.8-.4 3.6-2.7.5-1 1.5.9 2.5-3.2 1.9-2-2-2.1.3-1.3 2.4-3.5-1.2.1-2.8-1.6-1.4-2.5.5L2 13.9l2.2-1.5.2-2-2-1.8 1.9-3.3 2.5.8 1.7-1.2Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="map-icon" viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22Z" fill="#a2eaff"/><path d="M9 2V19M15 5V22"/></symbol>
+<symbol id="music-note" viewBox="0 0 24 24"><path d="M8 17V6L20 3V15M8 10L20 7"/><ellipse cx="5" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="17" cy="16" rx="3" ry="2.4" fill="currentColor"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15" stroke-width="3"/></symbol>
 <symbol id="stop" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5"/></symbol>
 <symbol id="crown" viewBox="0 0 32 26"><path d="M5 19L2 5L10 11L16 2L22 11L30 5L27 19Z M6 23H26" fill="#ffda32" stroke="#ef9124" stroke-width="2.6"/><circle cx="16" cy="13" r="2" fill="#fff" stroke="none"/></symbol>
 <symbol id="call" viewBox="0 0 32 32"><path d="M4 11H29V17H19A8 8 0 1 1 4 11Z" fill="#ffec9e"/><circle cx="11" cy="18" r="3"/><path d="M14 6V2M19 7L22 3M9 7L6 3"/></symbol>
+<symbol id="mission-star" viewBox="0 0 32 32"><path d="M16 2 20.6 11 30 12.4 23 19.4 24.6 29 16 24.5 7.4 29 9 19.4 2 12.4 11.4 11Z"/><path d="M10 14.7 14 14 16 10" stroke="white" stroke-width="2"/></symbol>
 </defs></svg>
 <canvas id="world" aria-label="南極の雪原"></canvas>
 <div id="home">
 <h1>みっちーのあつめてダイブ</h1>
-<div class="best badge"><svg><use href="#crown"/></svg>ベスト <span class="record">0</span><small>pt</small></div>
+<div class="best badge"><svg><use href="#crown"/></svg>合計 <span class="record">0</span><small>pt</small><i></i><svg class="star earned"><use href="#mission-star"/></svg><small id="home-stars">0 / 30</small></div>
 <nav><button class="main" id="start"><svg><use href="#play"/></svg>スタート</button>
 <button id="guide"><svg><use href="#book"/></svg>あそびかた</button></nav>
 </div>
+<section id="atlas" aria-label="ステージマップ">
+ <button id="home-button">‹ タイトル</button>
+ <h2>ステージマップ</h2>
+ <div id="islands"></div>
+ <button id="map-score" aria-haspopup="dialog" aria-controls="log-panel"><svg><use href="#crown"/></svg><span></span><i></i><svg class="star earned"><use href="#mission-star"/></svg><small></small><i></i><b>記録を見る ›</b></button>
+</section>
+<dialog id="log-panel" aria-labelledby="log-title">
+ <header><h2 id="log-title">プレイ記録</h2><button id="log-close" aria-label="とじる" autofocus>×</button></header>
+ <div id="log-stage">
+  <button aria-label="前のステージ" id="log-prev">‹</button>
+  <h3 aria-live="polite"><small></small><span></span></h3>
+  <button aria-label="次のステージ" id="log-next">›</button>
+ </div>
+ <dl id="log-best">
+  <div><dt>ベスト</dt><dd></dd></div>
+  <div><dt>獲得した星</dt><dd></dd></div>
+  <div><dt>最多ダイブ</dt><dd></dd></div>
+ </dl>
+ <p id="log-note"></p>
+ <div id="log-list" role="region" aria-label="更新履歴、新しい順" tabindex="0"></div>
+</dialog>
 <div id="stats">
 <div class="badge"><canvas id="friend" width="100" height="100"></canvas><b id="count">0</b><small id="total"></small><i></i><strong id="points">0</strong><small>pt</small></div>
+<button id="missions" aria-label="ミッションを確認" title="ミッションを確認"><svg class="star earned"><use href="#mission-star"/></svg><span>ミッション</span></button>
 </div>
+<div id="stage-label"></div>
 <div id="tools">
-<button id="audio" class="round" aria-label="効果音" aria-pressed="true"><svg><use href="#aud"/></svg></button>
+<button id="audio" class="round" aria-label="BGMと効果音" aria-pressed="true"><svg><use href="#aud"/></svg></button>
+<button id="open-sound" class="round" aria-label="設定" title="設定" aria-haspopup="dialog"><svg><use href="#gear"/></svg></button>
 <button id="screen" class="round" aria-label="全画面表示"><svg><use href="#full"/></svg></button>
 <button id="pause" class="round" aria-label="一時停止"><svg><use href="#stop"/></svg></button>
 </div>
 <div id="controls">
 <div id="tip" role="status"></div>
-<div class="keyhint"><kbd>↑ ↓ ← →</kbd> 移動　<kbd>スペース</kbd> 笛で集合</div>
+<div class="keyhint"><kbd id="move-hint">↑ ↓ ← →</kbd> 移動　<kbd id="call-hint">スペース</kbd> 笛で集合</div>
 <button id="whistle"><svg><use href="#call"/></svg>集合</button>
+<button id="park" hidden>旗で待機</button>
 <button id="jump" class="main" hidden>飛び込む！</button>
 </div>
-<dialog id="panel">
-<h2></h2><div id="info"><p>近づくとペンギンがついてくるよ。<br>離れすぎると、はぐれるから気をつけて！</p>
-<p>矢印キー・WASDやドラッグで移動。<br>「集合」かスペースで仲間を呼び寄せよう。<br>長押しでゆっくり歩くと、氷の上も滑らないよ。</p>
-<p>高得点の子ほど足が遅いよ。<br>右の赤い旗で「飛び込む！」か Enter キー。<br>一緒に飛び込んだ子の合計がスコアだよ。</p></div>
-<div id="summary"></div>
+<dialog id="panel" aria-labelledby="panel-title">
+<small id="round-label"></small><h2 id="panel-title"></h2>
+<div id="panel-body">
+<div id="report">
+<p id="stage-tip"></p>
+<div id="info">
+ <ol id="play-steps">
+  <li>近づくと仲間がついてくるよ。</li>
+  <li>右の赤い旗で仲間を待たせられるよ。</li>
+  <li>1羽以上とダイブでクリア！</li>
+ </ol>
+ <div id="key-guide">
+  <div id="devices" role="group" aria-label="操作する機器"><button>スマホ</button><button>キーボード</button><button>ゲームパッド</button></div>
+  <dl id="keys"></dl>
+  <p id="pad-note" hidden>下のボタンは Switch の B、Xbox の A、PS の ×。</p>
+  <p>集合しながら歩くと氷の上でも滑らないよ。<br>迷ったら3秒止まると足跡が出るよ。</p>
+ </div>
+</div>
+<div id="summary" hidden>
+ <canvas id="result-mitchie" width="240" height="240" role="img" aria-label="片手を上げたみっちー"></canvas>
+ <div><div id="result-count"></div><strong id="result-points"></strong><div id="result-best"></div></div>
+</div>
+<section id="mission-list" aria-labelledby="mission-title">
+ <h3 id="mission-title"></h3>
+ <div><svg class="star"><use href="#mission-star"/></svg>決めポーズを決めた<span></span></div>
+ <div><svg class="star"><use href="#mission-star"/></svg>みんなでダイブ<span></span></div>
+ <div><svg class="star"><use href="#mission-star"/></svg>はぐれた仲間は5羽以内<span></span></div>
+ <p>同じ子が何度はぐれても1羽だよ。<br>星は何回かに分けて集めてもOK！</p>
+</section>
+</div>
 <div id="kinds"></div>
-<button class="main" id="primary"></button>
-<button id="back">タイトルへ</button>
+</div>
+<p id="score-total"></p><p hidden id="save-warning">保存できなかった記録は、このページを閉じると消えます。</p>
+<div id="actions">
+ <button class="main" id="primary"></button>
+ <button id="how-to" aria-controls="panel-body" hidden><svg><use href="#book"/></svg>操作方法</button>
+ <button id="retry">もう一度</button>
+ <button id="back">マップへ</button>
+ <button id="pause-sound" aria-haspopup="dialog"><svg><use href="#gear"/></svg>設定</button>
+ <button id="share">シェア</button>
+</div>
+<div id="headphones" hidden>
+ <p id="output-note" role="status"></p>
+ <select id="output-list" aria-label="使用するヘッドホン" hidden></select>
+ <button id="choose-output" type="button">ヘッドホンを選ぶ</button>
+</div>
 <div class="credits">
-  <p class="version-note">Ver.1.02 : 2026.12.26 Updated　セキュリティ対策</p>
+  <a class="field-guide" href="https://www.kanachi.art/dive/" target="_blank" rel="noopener noreferrer">遊び方・攻略法・設定資料集 ↗</a>
+  <p class="version-note">Ver.2.11　2026.12.26 更新</p>
   <footer class="page-footer">
     <p>©再生の道／みっちー&こみっちー</p>
     <p>非公式／Created with AI</p>
@@ -88,14 +172,58 @@
   </footer>
 </div>
 </dialog>
-<script src="art.js"></script>
-<script src="models.js"></script>
-<script src="dive.js"></script>
-<script src="landscape.js"></script>
-<script src="island.js"></script>
-<script src="se.js"></script>
-<script src="flock.js"></script>
-<script src="scene.js"></script>
-<script src="game.js"></script>
+<dialog id="sound-panel" aria-labelledby="sound-title">
+ <h2 id="sound-title">設定</h2>
+ <button id="master-sound" aria-pressed="true"><svg><use href="#aud"/></svg><span>全体の音　ON</span></button>
+ <section class="sound-row" aria-label="BGM">
+  <div><label for="bgm-volume"><svg><use href="#music-note"/></svg>BGM</label>
+   <button id="bgm-test" class="listen" aria-label="BGMを試聴">試聴</button>
+   <button id="bgm-on" class="sound-toggle" aria-label="BGM" aria-pressed="true">ON</button></div>
+  <div><input type="range" min="0" max="100" id="bgm-volume" value="100"><output for="bgm-volume">100%</output></div>
+ </section>
+ <section class="sound-row" aria-label="SE（効果音）">
+  <div><label for="se-volume"><svg><use href="#aud"/></svg>SE<small>（効果音）</small></label>
+   <button id="se-test" class="listen" aria-label="効果音を試聴">試聴</button>
+   <button id="se-on" class="sound-toggle" aria-label="SE（効果音）" aria-pressed="true">ON</button></div>
+  <div><input type="range" min="0" max="100" id="se-volume" value="100"><output for="se-volume">100%</output></div>
+ </section>
+ <section id="layout-picker" aria-labelledby="layout-title">
+  <h3 id="layout-title">集合とマップの配置</h3>
+  <button data-call="left" aria-label="左に集合、右にマップ" aria-pressed="false"><svg><use href="#call"/></svg>集合<i></i><svg><use href="#map-icon"/></svg>マップ</button>
+  <button data-call="right" aria-label="左にマップ、右に集合" aria-pressed="true"><svg><use href="#map-icon"/></svg>マップ<i></i><svg><use href="#call"/></svg>集合</button>
+ </section>
+ <p id="sound-note" role="status"></p>
+ <button class="main" id="close-sound">とじる</button>
+</dialog>
+<dialog id="share-panel">
+ <h2>記録をシェア</h2><canvas width="1200" height="630" id="postcard"></canvas>
+ <textarea id="post" readonly aria-label="投稿文"></textarea>
+ <div class="share-options"><button id="send-image">画像付きで共有</button><button id="copy-image">画像をコピー</button><button id="save-image">画像を保存</button><button id="copy-post">文章をコピー</button><a href="https://twitter.com/intent/tweet" rel="noopener noreferrer" target="_blank" id="open-x">Xを開く ↗</a></div>
+ <p id="share-note" role="status"></p><button id="close-share">もどる</button>
+</dialog>
+</div>
+<script src="loading.js?v=211"></script>
+<script src="art.js?v=211"></script>
+<script src="models.js?v=211"></script>
+<script src="accessories.js?v=211"></script>
+<script src="hawk.js?v=211"></script>
+<script src="dive.js?v=211"></script>
+<script src="landscape.js?v=211"></script>
+<script src="island.js?v=211"></script>
+<script src="se.js?v=211"></script>
+<script src="bgm.js?v=211"></script>
+<script src="headphones.js?v=211"></script>
+<script src="stage-data.js?v=211"></script>
+<script src="expedition.js?v=211"></script>
+<script src="crossings.js?v=211"></script>
+<script src="flock.js?v=211"></script>
+<script src="scene.js?v=211"></script>
+<script src="board.js?v=211"></script>
+<script src="play-log.js?v=211"></script>
+<script src="share.js?v=211"></script>
+<script src="control-guide.js?v=211"></script>
+<script src="pad.js?v=211"></script>
+<script src="game.js?v=211"></script>
+<script src="sound-settings.js?v=211"></script>
 </body>
 </html>

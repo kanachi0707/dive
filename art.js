@@ -99,9 +99,10 @@ function accessory(n){
 const poseDelay=3,poseDuration=.75;
 function bird(id,x,y,size,turn,step=0,tilt=0,flying=false,mood='',item=null,stride=0,dive=null,idle=Infinity){
  at(x,y,size/100,tilt);
- if(id<0||id>=4)drawMitchie(id,item,step,stride,dive,idle);
+ if(id===6)drawGuest(step,mood,dive);
+ else if(id<0||id>=4)drawMitchie(id,item,step,stride,dive,idle);
  else penguin(id,step,flying,mood,dive);
- if(dive?.elapsed!==undefined)drawDiveBrows(id);
+ if(id!==6&&dive?.elapsed!==undefined)drawDiveBrows(id);
  end()
 }
 function drawDiveBrows(id){
@@ -175,7 +176,7 @@ function birdIcon(el,id){
   // Give the thin original ink enough contrast at HUD size.
   c.shadowColor='#302738';c.shadowBlur=2
  }
- bird(id,50,54,id<0?88:80,0);
+ bird(id,50,54,id<0?88:id===6?59:80,0);
  c.restore();c=old
 }
 function heading(x,y,s){

@@ -1,6 +1,8 @@
 @font-face{font-family:Pop;src:url(font/mochiy-pop-one-japanese-400-normal.woff2)}
 @font-face{font-family:Pop;src:url(font/mochiy-pop-one-latin-400-normal.woff2);unicode-range:U+0000-00FF}
-:root{--navy:#15376b;--rim:#1c4781;--gap:clamp(12px,2.5vmin,28px);--top:max(env(safe-area-inset-top),var(--gap));--low:max(env(safe-area-inset-bottom),var(--gap));font:16px Pop,sans-serif;color:var(--navy);background:#70d8ff;user-select:none;-webkit-user-select:none;touch-action:none}
+:root{--navy:#15376b;--rim:#1c4781;--gap:clamp(12px,2.5vmin,28px);--top:max(env(safe-area-inset-top),var(--gap));--low:max(env(safe-area-inset-bottom),var(--gap));font:16px Pop,sans-serif;color:var(--navy);background:#70d8ff;touch-action:none}
+/* Modal dialogs can reset the selection behavior inherited from the page. */
+:root,dialog{-webkit-user-select:none;user-select:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden}
 #loading{position:fixed;inset:0;z-index:100;background:linear-gradient(#6ddaff,#dafaff 54%,white 55%,#bdeaff);text-align:center}
@@ -292,7 +294,7 @@ body:not([data-mode=map]) #atlas,body:not([data-mode=play]) #stage-label,#stage-
 #panel #mission-list{font-size:.88em}
 #share-panel[open]{display:block;width:min(94vw,540px);font-size:clamp(13px,1.8vmin,17px)}
 #postcard{display:block;width:100%;height:auto;border-radius:.85em}
-#post{width:100%;height:10em;margin-top:.9em;resize:none;border:1px solid #abd4eb;border-radius:.6em;padding:.6em .8em;font:14px/1.45 sans-serif;color:var(--navy);user-select:text;touch-action:pan-y}
+#post{width:100%;height:10em;margin-top:.9em;resize:none;border:1px solid #abd4eb;border-radius:.6em;padding:.6em .8em;font:14px/1.45 sans-serif;color:var(--navy);-webkit-user-select:text;user-select:text;touch-action:pan-y}
 #open-x{padding:.6em 1em;color:#fff;background:#152438;border-radius:2em;text-decoration:none;font-size:.88em}
 #stage-tip{background:#e1f6ff;border-radius:1em;padding:.6em;text-align:left}
 #panel #score-total,#actions,#round-label{grid-column:1/-1}

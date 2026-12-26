@@ -17,12 +17,28 @@ const panel=$('#panel'),keys=new Set();
 let tipTime=0,stick=null,whistleHeld=false,last=0;
 let awaySince=null;
 const missionIcons=[...document.querySelectorAll('#mission-list .star')];
+const hudStars=[...document.querySelectorAll('#missions .star')];
 let starTimers=[];
 refreshRecords();
 addEventListener('storage',e=>{
  if(e.key===metKey)readDiscoveries();
- if(e.key===saveKey){refreshRecords();if(playLog.open)playLog.refresh();else if(mode==='map')refreshBoard()}
+ if(e.key===saveKey){
+  refreshRecords();
+  if(playLog.open)playLog.refresh();
+  else if(mode==='map')refreshBoard();
+  else if(mode==='play'){updateMissionButton();if(panel.open)showMissions(null)}
+ }
 });
+function updateMissionButton(){
+ const {best,stars}=book[stage.number-1],button=$('#missions');
+ button.classList.toggle('replay',best>0);
+ button.classList.toggle('posed',player.posed);
+ hudStars.forEach((icon,i)=>{
+  icon.classList.toggle('earned',best>0?stars[i]||(i===0&&player.posed):i===0)
+ });
+ const label='ミッションを確認'+(best>0?'　獲得済みの星 '+stars.filter(Boolean).length+' / '+missionsPerStage:'');
+ button.title=label;button.setAttribute('aria-label',label)
+}
 function showMissions(team){
  const home=mode==='home',result=mode==='result';
  const count=home?0:regular(team??party()).length;
@@ -36,11 +52,14 @@ function showMissions(team){
  ];
  const total=achieved.filter(Boolean).length,bonus=total*missionPoints;
  $('#mission-title').textContent=result?'今回の星　'+total+' / '+missionsPerStage+'　＋'+bonus+' pt':'ミッション　1つ達成で＋'+missionPoints+' pt';
+ // Saved progress is a guide during play. Only this run counts at results.
+ const saved=mode==='play'?book[stage.number-1].stars:null;
  missionIcons.forEach((icon,i)=>{
-  icon.classList.toggle('earned',achieved[i]);
+  const collected=saved?.[i];
+  icon.classList.toggle('earned',collected||achieved[i]);
   icon.setAttribute('role','img');
-  icon.setAttribute('aria-label',achieved[i]?'達成':'未達成');
-  icon.nextElementSibling.textContent=details[i]
+  icon.setAttribute('aria-label',collected?'獲得済み':achieved[i]?'達成':'未達成');
+  icon.nextElementSibling.textContent=collected?'獲得済み':details[i]
  });
  return {achieved,bonus}
 }
@@ -62,7 +81,7 @@ function updateHUD(team){
  $('#count').textContent=regular(group).length;
  $('#total').textContent='/ '+stage.total+' 羽'+(group.some(p=>p.id===HAWK)?'＋1':'');
  $('#points').textContent=sumPts(group);
- $('#missions').classList.toggle('posed',player.posed);
+ updateMissionButton();
  $('#stage-label').textContent='STAGE '+numberOf(stage.number)+'　'+stage.name+(parked().length?'　同行 '+team.length+'　旗 '+parked().length:'')
 }
 // Keep only the current terrain. Characters and the bonus roll belong to each attempt.

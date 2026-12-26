@@ -152,6 +152,16 @@ body:not([data-mode=home]):not([data-mode=map]) #open-sound,body[data-mode=resul
 #stats{position:fixed;top:var(--top);left:max(var(--gap),env(safe-area-inset-left));display:flex;align-items:center;gap:.55em;font-size:clamp(13px,1.95vmin,20px)}
 #stats .badge{position:static;font-size:inherit}
 #missions{font-size:.86em;padding:0 .85em .14em .55em;gap:.28em;height:3.45em}
+#missions:not(.replay) .star~.star{display:none}
+#missions.replay{gap:.06em;padding-inline:.52em}
+#missions.replay .star{width:1.38em;height:1.38em}
+#missions.replay span{margin-left:.3em}
+@media(max-width:374px){
+ #missions.replay{position:relative;width:3.45em}
+ #missions.replay .star{position:absolute;width:1.27em;height:1.27em;top:1.45em;left:.25em}
+ #missions.replay .star:nth-child(2){top:.34em;left:.91em}
+ #missions.replay .star:nth-child(3){left:1.57em}
+}
 #missions.posed{background:#fff5bc;box-shadow:inset 0 -4px #ffe17c,0 3px var(--rim)}
 body:not([data-mode=play]) #missions{display:none}
 #mission-list{background:#fff6da;border-radius:1.1em;padding:.55em 1em .72em;margin-top:.7em;font-size:.86em}
@@ -162,7 +172,7 @@ body:not([data-mode=play]) #missions{display:none}
 body[data-mode=result] #mission-list p{display:none}
 @media(prefers-reduced-motion:no-preference){
  @keyframes light-star{0%{transform:scale(.45) rotate(-24deg);opacity:.25}65%{transform:scale(1.28) rotate(8deg)}100%{transform:scale(1)}}
- body[data-mode=result] #mission-list .earned:not(.pending),#missions.posed .star{animation:light-star .4s backwards}
+ body[data-mode=result] #mission-list .earned:not(.pending),#missions.posed .star:first-child{animation:light-star .4s backwards}
 }
 @media(max-width:530px){
  #stats{font-size:12px}

@@ -258,6 +258,7 @@ body:not([data-mode=map]) #atlas,body:not([data-mode=play]) #stage-label,#stage-
 .log-points{background:#def2ff;color:#075c9b}
 .log-count{background:#d3f7ed;color:#006c63}
 .log-mission{background:#fff1ba;color:#864300}
+.log-secret{background:#efe5ff;color:#622b98}
 #log-list article p{margin-top:.4em}
 .log-empty{margin:2em auto;text-align:center;max-width:19em;color:#496987}
 @media(max-width:365px){

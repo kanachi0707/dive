@@ -1,5 +1,5 @@
 "use strict";
-// One key per improvement, so two tabs cannot replace each other's history.
+// One key per recorded dive, so two tabs cannot replace each other's history.
 // Existing best scores and mission flags stay in the original progress save.
 const playLog=(()=>{
  const prefix='micchiDive:log:v1:',entries=new Map();
@@ -15,6 +15,7 @@ const playLog=(()=>{
    if(!stage||e.stage!==stage.number||!Number.isSafeInteger(e.time)||e.time<=0||e.time>8640000000000000||
       !Number.isInteger(e.score)||e.score<=0||e.score>stage.maxScore+kinds[HAWK].pt||e.score%10||
       !Number.isInteger(e.count)||e.count<0||e.count>stage.total||typeof e.guest!=='boolean'||
+      (e.discovered!==undefined&&typeof e.discovered!=='boolean')||
       !flags(e.stars)||!flags(e.newStars)||typeof e.best!=='boolean'||typeof e.most!=='boolean'||
       typeof e.firstCount!=='boolean')return;
    entries.set(key,e)
@@ -26,18 +27,24 @@ const playLog=(()=>{
    if(key?.startsWith(prefix))read(key,localStorage.getItem(key))
   }
  }catch{unsaved=true}
- function peak(n){
-  let count=null;
-  for(const e of entries.values())if(e.stage===n&&(count===null||count<e.count))count=e.count;
-  return count
+ function beatsPeak(count,guest,last){
+  return !last||count>last.count||(count===last.count&&guest&&!last.guest)
  }
- function record(n,row,score,stars,team){
+ function peak(n){
+  let top=null;
+  for(const e of entries.values())if(e.stage===n&&beatsPeak(e.count,e.guest,top))top=e;
+  return top
+ }
+ function record(n,row,score,stars,team,guestStrayed=false){
   const count=regular(team).length,last=peak(n),best=score>row.best;
   const newStars=stars.map((ok,i)=>ok&&!row.stars[i]);
-  const firstCount=last===null,most=firstCount||count>last;
-  if(!best&&!most&&!newStars.some(Boolean))return;
+  const guest=team.some(q=>q.id===HAWK);
+  const firstCount=last===null,most=beatsPeak(count,guest,last);
+  // A friend who strayed was discovered, but doesn't score unless they dived.
+  const discovered=guest||guestStrayed;
+  if(!best&&!most&&!newStars.some(Boolean)&&!discovered)return;
   const time=Date.now();
-  const entry={stage:n,time,score,stars,count,guest:team.some(q=>q.id===HAWK),newStars,best,most,firstCount};
+  const entry={stage:n,time,score,stars,count,guest,discovered,newStars,best,most,firstCount};
   const key=prefix+time+'-'+crypto.getRandomValues(new Uint32Array(1))[0];
   entries.set(key,entry);
   try{localStorage.setItem(key,JSON.stringify(entry))}catch{
@@ -57,6 +64,7 @@ const playLog=(()=>{
   if(e.best)updates.append(tag('span','ベスト更新','log-points'));
   if(e.most)updates.append(tag('span',e.firstCount?'羽数を初記録':'最多羽数を更新','log-count'));
   e.newStars.forEach((ok,i)=>{if(ok)updates.append(tag('span','★ '+names[i],'log-mission'))});
+  if(e.guest||e.discovered)updates.append(tag('span','シークレットキャラを発見','log-secret'));
   block.append(when,line,updates);
   const repeated=names.filter((_,i)=>e.stars[i]&&!e.newStars[i]);
   if(repeated.length)block.append(tag('p','再達成　'+repeated.join('・')));
@@ -69,7 +77,7 @@ const playLog=(()=>{
   const fields=dialog.querySelectorAll('dd');
   fields[0].textContent=row.best?row.best.toLocaleString('ja-JP')+' pt':'―';
   fields[1].textContent=row.stars.filter(Boolean).length+' / 3';
-  fields[2].textContent=most===null?'―':most+'羽';
+  fields[2].textContent=most?most.count+'羽'+(most.guest?'+1':''):'―';
   $('#log-note').replaceChildren(...names.map((name,i)=>{
    const ok=row.stars[i];
    const label=tag('span',(ok?'★ ':'☆ ')+name,ok?'log-earned':'');

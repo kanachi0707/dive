@@ -119,7 +119,8 @@ function tick(dt){
   })
  }
  for(const actor of [p,...flock]){
-  if(actor.waiting)continue;
+  // Parked friends stay in the party and can pose without rejoining the flock.
+  if(actor.waiting){actor.idle+=dt;continue}
   if(actor!==p){
    // Animate net travel after separation. Average the vector so opposite
    // nudges cancel even when a frame ends with a very short physics step.

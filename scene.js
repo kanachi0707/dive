@@ -47,7 +47,8 @@ function drawActor(p){
  const jump=p.hop?sin(p.hop/.36*PI)*20:0;
  if(!me&&p.id===HAWK)shine(x+24,y-70,9+5*sin(t*4),'#ffae31');
  const by=y-.5*sz-abs(walk)*4-jump;
- bird(me?-1:p.id,x,by,sz,p.dir,walk,me||p.id>=4?0:walk*.09,false,jump?'happy':sin(t*2.4+(p.phase||0))>.995?'blink':'',p.item,p.stride,null,p.idle,useFrames);
+ const poseIdle=me||p.joined||p.waiting?p.idle:0;
+ bird(me?-1:p.id,x,by,sz,p.dir,walk,me||p.id>=4?0:walk*.09,false,jump?'happy':sin(t*2.4+(p.phase||0))>.995?'blink':'',p.item,p.stride,null,poseIdle,useFrames);
  if(mode==='play'&&!me&&isNewFriend(p))newBadge(x,y-sz*(p.item==null?1.05:1.24));
  if(mode==='play'&&p.joined&&dist(p,player)>warning){
   oval(x,by-42,12,12,'#ff5b5b',0,'white',2);textAt('!',x,by-43,16,'#fff')

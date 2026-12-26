@@ -150,7 +150,8 @@ function saveResult(points,stars,team){
  row.best=max(row.best,points);
  row.stars=row.stars.map((ok,i)=>ok||stars[i]);
  try{localStorage.setItem(saveKey,JSON.stringify(book))}catch{$('#save-warning').hidden=false}
- playLog.record(stage.number,previous,points,stars,team);
+ const guestStrayed=flock.some(q=>q.id===HAWK&&q.strayed);
+ playLog.record(stage.number,previous,points,stars,team,guestStrayed);
  refreshRecords();
  return improved
 }

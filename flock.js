@@ -54,9 +54,9 @@ function tick(dt){
  warning=leash-93;
  for(const q of flock){
   if(q.waiting)continue;
-  if(q.id>=4){q.prevX=q.x;q.prevY=q.y}
+  q.prevX=q.x;q.prevY=q.y;
   const d=dist(p,q);
-  q.hop=max(0,q.hop-dt);q.moving=false;
+  q.hop=max(0,q.hop-dt);
   if(!q.joined){
    if(d>catchRadius)continue;
    q.joined=true;rememberFriend(q);q.hop=.36;changed=true;fx('heart',q,.85);se('join',min(q.id,5));
@@ -85,7 +85,7 @@ function tick(dt){
   const pace=kinds[q.id].speed*((callTime>0?1.85:slow?1.35:1)+catchUp*.95);
   const step=min(dt*pace,max(0,length-(goal===p?61:0)));
   if(step>0){
-   q.dir=mix(q.dir,vx/length*.84,dt*10);q.moving=true;
+   q.dir=mix(q.dir,vx/length*.84,dt*10);
    q.x+=step*vx/length;q.y+=step*vy/length
   }else q.dir*=1-dt*5
  }
@@ -109,9 +109,16 @@ function tick(dt){
  }
  for(const actor of [p,...flock]){
   if(actor.waiting)continue;
-  if(actor!==p&&actor.id<4)continue;
-  // In a crowd the steering step can be cancelled by separation.
-  if(actor!==p)actor.moving=hypot(actor.x-actor.prevX,actor.y-actor.prevY)>dt*18;
+  if(actor!==p){
+   // Animate net travel after separation. Average the vector so opposite
+   // nudges cancel even when a frame ends with a very short physics step.
+   const dx=actor.x-actor.prevX,dy=actor.y-actor.prevY;
+   actor.walkVx=actor.joined?((actor.walkVx||0)*.08+dx)/(.08+dt):0;
+   actor.walkVy=actor.joined?((actor.walkVy||0)*.08+dy)/(.08+dt):0;
+   // Once the leader rests, ignore shuffling but let stragglers catch up.
+   const threshold=p.idle>.25?(actor.moving?38:62):(actor.moving?18:31);
+   actor.moving=actor.walkVx**2+actor.walkVy**2>threshold**2
+  }
   actor.stride=clamp((actor.stride||0)+dt*(actor.moving?7:-7));
   const idle=actor.moving||actor.hop>0?0:actor.idle+dt;
   if(actor===p&&actor.idle<poseDelay&&idle>=poseDelay){

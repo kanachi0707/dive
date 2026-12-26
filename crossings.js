@@ -74,7 +74,8 @@ function sail(g,dt){
   const angle=i*2.4,f=Math.sqrt(i/r.group.length);
   q.x=mix(mix(x,g.boat+cos(angle)*72*f,a),g.x+r.sign*(258+cos(angle)*48*f),d);
   q.y=mix(mix(y,g.y+sin(angle)*92*f,a),g.y+sin(angle)*145*f,d);
-  q.vx=q.vy=q.idle=q.hop=0;q.moving=false;q.stride=0
+  q.vx=q.vy=q.idle=q.hop=0;q.moving=false;q.stride=0;
+  q.walkVx=q.walkVy=0
  });
  if(d===1){g.ride=null;traces=[];tip('到着！',.7)}
 }

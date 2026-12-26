@@ -36,7 +36,7 @@ function drawActor(p){
  const me=p===player,sz=actorSize(p),x=p.x,y=p.y*depth;
  if(p.pose){drawSwimmer(p.pose,x,y+85);return}
  const phase=me?player.step:t*15+p.phase;
- const walk=p.moving?sin(phase):.15*sin(phase*.2+t*3);
+ const walk=me?(p.moving?sin(phase):0):sin(phase)*(p.stride||0);
  const jump=p.hop?sin(p.hop/.36*PI)*20:0;
  if(!me&&p.id===HAWK)shine(x+24,y-70,9+5*sin(t*4),'#ffae31');
  const by=y-.5*sz-abs(walk)*4-jump;

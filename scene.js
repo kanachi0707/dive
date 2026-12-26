@@ -14,11 +14,17 @@ function cameraStep(dt){
  const diving=mode==='dive',f=diving?clamp(diveTime/.9):0;
  const normal=min(1.55,max(.52,min(W/1090,H/655)*1.08,W/1390,H/1200));
  const team=followers();
- const lag=team.reduce((worst,p)=>abs(p.x-player.x)>abs(worst)?p.x-player.x:worst,0);
- const shift=clamp((abs(lag)-140)/195);
+ // Use both edges so a tie for the furthest bird cannot flip the camera.
+ let left=0,right=0;
+ for(const p of team){
+  const offset=p.x-player.x;
+  left=min(left,offset);right=max(right,offset)
+ }
+ const shift=clamp((max(-left,right)-140)/195);
  const targetZoom=mix(normal,min(normal,W/624),shift)*(1-clamp((team.length-18)/85)*.28);
- zoom=mix(targetZoom,min(W/818,H/650,1.9),f);
- const x=mix(player.x+mix(min(52,W*.075/zoom),lag*.32,shift),lip+205,f),y=mix(player.y,mid-38,f);
+ const nextZoom=mix(targetZoom,min(W/818,H/650,1.9),f);
+ zoom=camera&&!diving&&dt>0?mix(zoom,nextZoom,1-Math.exp(-dt*9)):nextZoom;
+ const x=mix(player.x+mix(min(52,W*.075/zoom),(left+right)*.32,shift),lip+205,f),y=mix(player.y,mid-38,f);
  if(!camera)camera={x,y};
  camera.x=mix(camera.x,x,1-Math.exp(-dt*8));
  camera.y=mix(camera.y,y,1-Math.exp(-dt*9))
@@ -34,13 +40,14 @@ function newBadge(x,top){
 }
 function drawActor(p){
  const me=p===player,sz=actorSize(p),x=p.x,y=p.y*depth;
- if(p.pose){drawSwimmer(p.pose,x,y+85);return}
+ const useFrames=mode==='play'||mode==='dive';
+ if(p.pose){drawSwimmer(p.pose,x,y+85,useFrames);return}
  const phase=me?player.step:t*15+p.phase;
  const walk=me?(p.moving?sin(phase):0):sin(phase)*(p.stride||0);
  const jump=p.hop?sin(p.hop/.36*PI)*20:0;
  if(!me&&p.id===HAWK)shine(x+24,y-70,9+5*sin(t*4),'#ffae31');
  const by=y-.5*sz-abs(walk)*4-jump;
- bird(me?-1:p.id,x,by,sz,p.dir,walk,me||p.id>=4?0:walk*.09,false,jump?'happy':sin(t*2.4+(p.phase||0))>.995?'blink':'',p.item,p.stride,null,p.idle);
+ bird(me?-1:p.id,x,by,sz,p.dir,walk,me||p.id>=4?0:walk*.09,false,jump?'happy':sin(t*2.4+(p.phase||0))>.995?'blink':'',p.item,p.stride,null,p.idle,useFrames);
  if(mode==='play'&&!me&&isNewFriend(p))newBadge(x,y-sz*(p.item==null?1.05:1.24));
  if(mode==='play'&&p.joined&&dist(p,player)>warning){
   oval(x,by-42,12,12,'#ff5b5b',0,'white',2);textAt('!',x,by-43,16,'#fff')
@@ -61,6 +68,28 @@ function drawEffect(e){
  // Dive spray follows each swimmer's entry point.
  if(e.kind==='wave')oval(0,-10,5+350*k,5+270*k,null,0,'#15bda9',6-4*k);
  end()
+}
+// The contact shadow and ring sit on the ground, below every bird.
+// Cache them together at 3x for the few sizes used by the game.
+const groundMarks=new Map();
+function drawGround(p){
+ const size=actorSize(p),x=p.x,y=p.y*depth;
+ const mark=(a,b)=>{
+  contact(a,b+1,size);
+  if(p.joined)oval(a,b,size*.47,size*.18,null,0,'#20bdac',2.8)
+ };
+ if(mode!=='play'&&mode!=='dive'){mark(x,y);return}
+ const key=size*2+Number(!!p.joined),w=Math.ceil(size*.62)*2,h=Math.ceil(size*.23)*2;
+ let image=groundMarks.get(key);
+ if(!image){
+  image=document.createElement('canvas');
+  image.width=w*3;image.height=h*3;
+  const old=c,ctx=image.getContext('2d');
+  if(!ctx){mark(x,y);return}
+  try{c=ctx;c.scale(3,3);mark(w/2,h/2)}finally{c=old}
+  groundMarks.set(key,image)
+ }
+ c.drawImage(image,x-w/2,y-h/2,w,h)
 }
 function renderRound(){
  c.drawImage(sea,0,0,W,H);
@@ -93,11 +122,7 @@ function renderRound(){
  for(const p of birds){
   const y=p.y+(p.flying?230:0);
   if(!visible(p.x,y))continue;
-  if(!p.pose){
-   const sz=actorSize(p);
-   contact(p.x,p.y*depth+1,sz);
-   if(p.joined)oval(p.x,p.y*depth,sz*.47,sz*.18,null,0,'#20bdac',2.8)
-  }
+  if(!p.pose)drawGround(p);
   objects.push({x:p.x,y,draw:()=>drawActor(p)})
  }
  objects.sort((a,b)=>a.y-b.y).forEach(obj=>{

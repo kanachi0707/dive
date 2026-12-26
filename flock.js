@@ -52,6 +52,10 @@ function tick(dt){
  let lost=0,changed=false,alarm=false;
  const leash=leashFor(followers().length);
  warning=leash-93;
+ // Let a resting group settle instead of pulling it inward against its
+ // own separation forces. Ice momentum and directional input wake it up.
+ const resting=!dx&&!dy&&p.idle>.18&&abs(p.vx)+abs(p.vy)<3;
+ let settled=resting;
  for(const q of flock){
   if(q.waiting)continue;
   q.prevX=q.x;q.prevY=q.y;
@@ -66,6 +70,12 @@ function tick(dt){
    q.joined=false;q.strayed=true;changed=true;lost++;fx('lost',q,1.05);continue
   }
   if(d>warning)alarm=true;
+  if(resting&&q.hop===0&&q.idle>=.16&&d<warning){
+   // Relax the last small overlaps before suspending the pair checks.
+   if(q.idle<.36)settled=false;
+   continue
+  }
+  settled=false;
   // When the direct path is blocked, walk toward a visible footprint.
   const visible=target=>{
    const u=target.x-q.x,v=target.y-q.y;
@@ -92,7 +102,8 @@ function tick(dt){
  const team=followers();
  const spacing=team.length>55?42:53;
  // Separate neighbours after steering so they fan out behind the leader.
- for(let pass=0;pass<(team.length>48?2:3);pass++){
+ const passes=settled?0:team.length>48?2:3;
+ for(let pass=0;pass<passes;pass++){
   team.forEach((a,i)=>{
    for(let j=i+1;j<team.length;j++){
     const b=team[j],sq=(a.x-b.x)**2+(a.y-b.y)**2;

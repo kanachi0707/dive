@@ -42,7 +42,7 @@ function froth(x,y,size,age){
  }
  end()
 }
-function drawSwimmer(pose,x,waterY){
+function drawSwimmer(pose,x,waterY,useFrames=false){
  const {id,item,elapsed,size,dx,y,rise,swim,travel,pitch}=pose;
  const under=elapsed>=1.13&&elapsed<emergeTime;
  const age=elapsed-entryTime;
@@ -72,7 +72,8 @@ function drawSwimmer(pose,x,waterY){
    const lift=smooth(rise);
    const bob=sin((elapsed-emergeTime)*6)*size*.032;
    const cy=size*(.64-.78*lift)-sin(PI*rise)*size*.13+bob;
-   bird(id,0,cy,size,0,0,.06*sin(elapsed*5),false,'happy',item,1,{fin:()=>.24+.18*cos(elapsed*8)})
+   const surfaceAngle=.24+.18*cos(elapsed*8);
+   bird(id,0,cy,size,0,0,.06*sin(elapsed*5),false,'happy',item,1,{surfaceAngle,fin:()=>surfaceAngle},0,useFrames)
   }
   c.restore()
  }

@@ -97,10 +97,11 @@ function accessory(n){
 }
 // One constant transform per illustration. Direction never mirrors the original markings.
 const poseDelay=3,poseDuration=.75;
-function bird(id,x,y,size,turn,step=0,tilt=0,flying=false,mood='',item=null,stride=0,dive=null,idle=Infinity){
+function bird(id,x,y,size,turn,step=0,tilt=0,flying=false,mood='',item=null,stride=0,dive=null,idle=Infinity,useFrames=false){
  at(x,y,size/100,tilt);
  if(id===6)drawGuest(step,mood,dive);
  else if(id<0||id>=4)drawMitchie(id,item,step,stride,dive,idle);
+ else if(useFrames&&!flying&&(!dive&&!mood||dive?.surfaceAngle!==undefined))penguinFrame(id,step,dive?.surfaceAngle);
  else penguin(id,step,flying,mood,dive);
  if(id!==6&&dive?.elapsed!==undefined)drawDiveBrows(id);
  end()
@@ -118,6 +119,33 @@ function drawDiveBrows(id){
  }
 }
 function footY(side,step){return 41+side*step*3}
+// Four species share fixed-size sheets. Only small in-game walkers and
+// swimmers use them. Jumps, blinks and individual dives keep the live art.
+const penguinSheets=[];
+function penguinFrame(id,step,surfaceAngle){
+ const swimming=surfaceAngle!==undefined;
+ const sample=swimming?Math.round(clamp((surfaceAngle-.06)/.36)*8):Math.round(clamp(step,-1,1)*6);
+ const key=swimming?13+sample:6+sample;
+ const w=216,h=168,x=key%6*w,y=Math.floor(key/6)*h;
+ let sheet=penguinSheets[id];
+ if(!sheet){
+  const image=document.createElement('canvas');
+  image.width=w*6;image.height=h*4;
+  const ctx=image.getContext('2d');
+  if(!ctx){penguin(id,step,false,swimming?'happy':'',swimming?{fin:()=>surfaceAngle}:null);return}
+  sheet=penguinSheets[id]={image,ctx,ready:0}
+ }
+ if(!(sheet.ready&(1<<key))){
+  const old=c;
+  try{
+   c=sheet.ctx;c.setTransform(1.5,0,0,1.5,x+w/2,y+h/2);
+   if(swimming)penguin(id,0,false,'happy',{fin:()=>.06+.045*sample});
+   else penguin(id,sample/6,false,'',null);
+   sheet.ready|=1<<key
+  }finally{c=old}
+ }
+ c.drawImage(sheet.image,x,y,w,h,-72,-56,144,112)
+}
 function penguin(id,step,flying,mood,dive){
  const coat=gradient(-44,44,kinds[id].top,'#182339','#394960');
  const line='#17223b',beak=['#ad7369','#ff8137','#ed652c','#53526a'][id];

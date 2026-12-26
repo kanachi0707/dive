@@ -144,7 +144,7 @@ function renderRound(){
 }
 
 // A quiet tableau behind the final results.
-function endingScene(){
+function endingScene(celebrating=false){
  return layer(()=>{
   const horizon=H*.66;
   rect(0,0,W,H,gradient(0,horizon,'#171c51','#4251a0','#a78adb','#ffddae'));
@@ -152,6 +152,14 @@ function endingScene(){
   for(let i=0;i<13;i++)mountain(i*W/12,horizon,.4+rand(i)*H/930,'#aca4e9','#6e7dc8');
   rect(0,horizon,W,H-horizon,gradient(horizon,H,'#93cff8','#234a96'));
   for(let i=0;i<100;i++)oval(W*rand(i+15),horizon+rand(i+133)*(H-horizon),rand(i)*50,2,'#f8edff75');
+  if(celebrating){
+   const s=min(W/600,H/680),y=H*.8;
+   floe(W/2,y,3.6*s);
+   for(const [id,x,size,item] of [[-1,0,205,null],[4,-148,122,22],[5,148,122,23]]){
+    bird(id,W/2+x*s,y-(size*.5+9)*s,size*s,0,0,0,false,'',item,0,null,poseDelay+.33)
+   }
+   return
+  }
   for(let j=0;j<2;j++){
    const center=W*(j?.84:.16),s=min(W/1220,H/780);
    floe(center,H*.81,2.6*s);
@@ -164,8 +172,8 @@ function endingScene(){
 }
 function renderEnding(now){
  c.drawImage(bg,0,0,W,H);
- for(let i=0;i<80;i++){
-  const size=1+rand(i)*6;
+ for(let i=0;i<(W<600?36:80);i++){
+  const size=1+rand(i)*min(6,W/95);
   shine(rand(i+90)*W,rand(i+50)*H*.6,size*(1+.6*sin(now*.002+i)),i%3?'white':'#ffe481',.15)
  }
  snow(now*.0004,42)

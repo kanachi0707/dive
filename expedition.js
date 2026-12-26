@@ -4,9 +4,9 @@ const HAWK=6;
 kinds.push({name:'ホーク',pt:500,base:'#ff7038',speed:162});
 let stage=voyage[0],channels=[],storm=0,hasHawk=false;
 const regular=team=>team.filter(p=>p.id!==HAWK);
-function teamLabel(team){
+function teamLabel(team,guestName=kinds[HAWK].name){
  const n=regular(team).length;
- return [n?n+'羽':'',team.some(p=>p.id===HAWK)?'ホーク':''].filter(Boolean).join('＋')
+ return [n?n+'羽':'',team.some(p=>p.id===HAWK)?guestName:''].filter(Boolean).join('＋')
 }
 const allTogether=team=>regular(team).length===stage.total;
 const numberOf=n=>String(n).padStart(2,'0');
@@ -61,16 +61,17 @@ function configureStage(n){
  }
  spawn=n<=2?firstIsland.spawn.map(scale):[];
  let seed=100*n;
- function place(id,item=null){
+ function nextSpot(accept){
   for(let j=0;j<6000;j++){
    const x=190+rand(++seed)*(lip-550),y=mid*(.28+rand(++seed)*1.43);
    if(!inside(x,y)||!clear(x,y,105)||hypot(x-305,y-mid)<125)continue;
    const p={x,y};keepOnSnow(p,65);
    if(p.x!==x||p.y!==y||spawn.some(([u,v])=>(x-u)**2+(y-v)**2<106**2))continue;
-   spawn.push([x,y,id,item]);return
+   if(!accept||accept(x,y))return [x,y]
   }
   throw Error('No safe placement in stage '+n)
  }
+ function place(id,item=null){spawn.push([...nextSpot(),id,item])}
  if(n>2)spawn.push([455,mid,0]);
  // The two detective outfits are clues at the ends of side passages.
  if(n===4)spawn.push([690,313,4,10],[1705,1225,5,11]);
@@ -84,9 +85,18 @@ function configureStage(n){
    if(!existing.some(p=>p[3]===item))place(id,item)
   }
  }
- // One independent roll per visit. The bonus never displaces a penguin.
+ // Roll once for the visit, then choose exactly one spot on a hit.
  hasHawk=Math.random()<1/20;
- if(hasHawk)place(HAWK);
+ if(hasHawk){
+  // Continue the stage seed so the first spot and regular flock stay unchanged.
+  const spots=[nextSpot()];
+  const zone=x=>Math.floor(x*3/lip);
+  while(spots.length<3){
+   spots.push(nextSpot((x,y)=>spots.every(([u,v])=>zone(x)!==zone(u)&&hypot(x-u,y-v)>lip*.2)))
+  }
+  const [x,y]=spots[Math.floor(Math.random()*spots.length)];
+  spawn.push([x,y,HAWK,null])
+ }
 }
 // A discovery lasts across attempts, independently of scores and stars.
 const metKey='micchiDive:met:v1',met=new Set();

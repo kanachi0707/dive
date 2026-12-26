@@ -16,10 +16,10 @@ function paintPostcard(label,stars,hawk){
  textAt('全ステージ合計　'+sumBest().toLocaleString('ja-JP')+' pt',0,122,25,ink);
  end();
  for(const sign of [-1,1])floe(600+sign*442,511,2.28);
- bird(-1,151,374,252,0,0,0,false,'',null,0,null,poseDelay+.33);
- bird(4,266,443,118,0,0,0,false,'',stage.number===1?0:6+2*(stage.number-2));
- bird(5,938,442,114,0,0,0,false,'',stage.number===1?1:7+2*(stage.number-2));
- bird(hawk?HAWK:3,1053,398,hawk?165:211,0,0,0,false,'happy');
+ bird(-1,158,374,252,0,0,0,false,'',null,0,null,poseDelay+.33);
+ const pair=stage.number===1?[{id:4,item:0},{id:5,item:1}]:newChicks.filter(q=>q.stage===stage.number);
+ for(const {id,item} of pair)bird(id,id===4?969:1111,427,150,0,0,0,false,'',item);
+ if(hawk)bird(HAWK,1040,99,132,0,0,0,false,'happy');
  textAt('dive.kanachi.art',600,569,27,'white','#165798');
  textAt('©再生の道／みっちー&こみっちー　 非公式／Created with AI　 @kanachi0707',600,608,16,'white','#165798');
  c=old;W=w;H=h
@@ -27,13 +27,14 @@ function paintPostcard(label,stars,hawk){
 function shareResult(){
  const team=dives.filter(a=>a.wet&&a.p!==player).map(a=>a.p);
  const hawk=team.some(p=>p.id===HAWK);
+ const sharedTeam=teamLabel(team,'？？？');
  const stars=missionIcons.filter(s=>s.classList.contains('earned')).length;
  const label='STAGE '+numberOf(stage.number)+' '+stage.name;
  post.value=['みっちーのあつめてダイブ',label+'　'+'★'.repeat(stars)+'☆'.repeat(3-stars),
-  teamLabel(team)+'とダイブ！ '+score+'pt','全ステージ合計 '+sumBest()+'pt',
+  sharedTeam+'とダイブ！ '+score+'pt','全ステージ合計 '+sumBest()+'pt',
   '#みっちーのあつめてダイブ @kanachi0707','https://dive.kanachi.art/'].join('\n');
  $('#open-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(post.value);
- paintPostcard(teamLabel(team),stars,hawk);
+ paintPostcard(sharedTeam,stars,hawk);
  shareFile=null;$('#send-image').hidden=$('#copy-image').hidden=true;
  $('#save-image').disabled=true;
  shareNote.textContent='Xには保存した画像を添付してね。';

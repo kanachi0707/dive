@@ -4,7 +4,7 @@ function resize(){
  W=innerWidth;H=innerHeight;dpr=min(devicePixelRatio,2);
  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  c.setTransform(dpr,0,0,dpr,0,0);
- if(mode==='result'&&stage.number===10){bg=endingScene()}else if(mode==='map'){buildBoard()}else if(mode==='home'){
+ if(mode==='result'&&stage.number===10){bg=endingScene(endingMovie.open&&!panel.open)}else if(mode==='map'){buildBoard()}else if(mode==='home'){
   bg=layer(cover);
   logo=layer(()=>heading(W/2,H*mix(.24,.18,clamp((W/H-.54)/.28)),min(W*.000973,H*.00112)));
  }else setSea()
@@ -66,6 +66,7 @@ function showMissions(team){
 function setMode(next){
  awaySince=null;
  if(mode==='result'){
+  $('#ending-link').hidden=true;
   starTimers.forEach(clearTimeout);starTimers=[];
   for(const icon of missionIcons)icon.classList.remove('pending')
  }
@@ -146,6 +147,7 @@ function finish(){
  // Only this dive earns points. The saved stars may span several attempts.
  const {achieved,bonus}=showMissions(team);
  score+=bonus;
+ const starsBefore=sumStars();
  const best=saveResult(score,achieved,team);
  const row=book[stage.number-1];
  $('#result-count').textContent=teamLabel(team)+'とダイブ！';
@@ -153,10 +155,17 @@ function finish(){
  $('#result-best').textContent='ベスト '+row.best+' pt';
  $('#score-total').textContent='全ステージ合計　'+sumBest().toLocaleString('ja-JP')+' pt';
  const final=stage.number===10;
- if(final)bg=endingScene();
- modal(final?'全ステージクリア！':allTogether(team)?'全員でダイブ！':best?'ベスト更新！':'ダイブ成功！',final?'マップへ':'次のステージへ',team);
+ endingMovie.prepare(final,starsBefore);
+ const results=()=>{
+  if(final)bg=endingScene();
+  modal(final?'全ステージクリア！':allTogether(team)?'全員でダイブ！':best?'ベスト更新！':'ダイブ成功！',final?'マップへ':'次のステージへ',team);
+ };
  se('finish');
  music.fadeOut();
+ if(final){
+  bg=endingScene(true);
+  endingMovie.celebrate(results)
+ }else results();
  // Let the result jingle lead, then light only earned stars in order.
  starTimers=missionIcons.filter(icon=>icon.classList.contains('earned')).map((icon,i)=>{
   icon.classList.add('pending');
@@ -257,7 +266,7 @@ function direction(){
  return [dx/mag,dy/mag]
 }
 addEventListener('keydown',e=>{
- if(loadingScreen.busy||e.ctrlKey||e.altKey||e.metaKey||panel.open||$('#sound-panel').open)return;
+ if(loadingScreen.busy||e.ctrlKey||e.altKey||e.metaKey||endingMovie.open||panel.open||$('#sound-panel').open)return;
  if(mode==='map'){if(!playLog.open)mapKeys(e);return}
  if(e.target.matches('button:focus-visible')&&['Space','Enter'].includes(e.code))return;
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
@@ -327,7 +336,7 @@ document.addEventListener('visibilitychange',()=>{
 function draw(now){
  const elapsed=min(.08,(now-last)/1000);last=now;
  pollPad(now);
- if(loadingScreen.busy){requestAnimationFrame(draw);return}
+ if(loadingScreen.busy||endingMovie.playing){requestAnimationFrame(draw);return}
  checkAway();
  if(!panel.open)t+=elapsed;
  if(mode==='home')renderHome();

@@ -69,7 +69,7 @@ p{font-size:.88em;line-height:1.8;margin:.75em 0}
 dialog button{margin:1em auto 0}
 dialog .main{font-size:1.26em}
 body:not([data-mode=home]) .credits{display:none}
-.field-guide{display:inline-block;margin-top:1em;font-size:.92em;color:#145ca1;text-underline-offset:.25em}
+.field-guide,#guide-policy{display:inline-block;margin-top:1em;font-size:.92em;color:#145ca1;text-underline-offset:.25em}
 #guide-policy{display:block;width:fit-content;margin:.5em auto 0;padding:.25em 0}
 #home-policy,#transfer-policy{font:600 clamp(12px,1.65vmin,15px)/1.6 system-ui,sans-serif;text-underline-offset:.18em;white-space:nowrap}
 #home-policy{grid-column:1/-1;padding:.25em 1em;border-radius:2em;background:#123664da;color:white}

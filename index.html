@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; script-src 'self' 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com/gtm.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self'; font-src 'self'; manifest-src 'self'; media-src 'self' https://media.kanachi.art; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; script-src 'self' 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com/gtm.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self'; font-src 'self'; manifest-src 'self'; media-src 'self' https://media.kanachi.art; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://media.kanachi.art/dive/backup.php https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; upgrade-insecure-requests">
 <!-- Online analytics -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL2FTL3Q"></script>
 <script>
@@ -36,7 +36,7 @@
 <meta name="twitter:description" content="南極の全10ステージで仲間を集めて、みんなで海へダイブ！ 星を集めながら100羽の大雪原を目指そう。">
 <meta name="twitter:image" content="https://dive.kanachi.art/image/OGP.jpg">
 <link rel="icon" type="image/svg+xml" href="micchi.svg?v=2">
-<link rel="stylesheet" href="game.css?v=113">
+<link rel="stylesheet" href="game.css?v=115">
 </head>
 <body data-mode="home">
 <section id="loading" aria-label="ゲームの読み込み">
@@ -96,7 +96,7 @@
   <div><dt>最多ダイブ</dt><dd></dd></div>
  </dl>
  <p id="log-note"></p>
- <div id="log-list" role="region" aria-label="更新履歴、新しい順" tabindex="0"></div>
+ <div id="log-list" role="region" aria-label="プレイ履歴、新しい順" tabindex="0"></div>
 </dialog>
 <div id="stats">
 <div class="badge"><canvas id="friend" width="100" height="100"></canvas><b id="count">0</b><small id="total"></small><i></i><strong id="points">0</strong><small>pt</small></div>
@@ -165,7 +165,7 @@
 </div>
 <div class="credits">
   <a class="field-guide" href="https://www.kanachi.art/dive/" target="_blank" rel="noopener noreferrer">遊び方・攻略法・設定資料集 ↗</a>
-  <p class="version-note">Ver.1.10　2026.12.27 更新　エンディング追加・キャラ出現位置の修正</p>
+  <p class="version-note">Ver.1.11　2026.12.27 更新　プレイ履歴を拡充し、データ保存・引き継ぎを追加</p>
   <footer class="page-footer">
     <p>©再生の道／みっちー&こみっちー</p>
     <p>非公式／Created with AI</p>
@@ -194,7 +194,36 @@
   <button data-call="right" aria-label="左にマップ、右に集合" aria-pressed="true"><svg><use href="#map-icon"/></svg>マップ<i></i><svg><use href="#call"/></svg>集合</button>
  </section>
  <p id="sound-note" role="status"></p>
- <button class="main" id="close-sound">とじる</button>
+ <div id="settings-actions">
+  <button id="open-transfer" aria-haspopup="dialog" aria-controls="transfer"><svg><use href="#transfer-icon"/></svg>データ保存・引き継ぎ</button>
+  <button class="main" id="close-sound">とじる</button>
+ </div>
+</dialog>
+<dialog id="transfer" aria-labelledby="transfer-title">
+ <svg class="symbols" aria-hidden="true"><symbol id="transfer-icon" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1 0-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9M12 21V10m-4 4 4-4 4 4"/></symbol></svg>
+ <h2 id="transfer-title">データ保存・引き継ぎ</h2>
+ <div id="transfer-modes">
+  <button id="transfer-save" aria-pressed="true">保存する</button>
+  <button id="transfer-load" aria-pressed="false">復元する</button>
+ </div>
+ <section id="transfer-input" hidden>
+  <label for="transfer-key">引き継ぎコード（英数字24文字）</label>
+  <input id="transfer-key" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" autocorrect="off" maxlength="64" enterkeyhint="go" placeholder="コードを入力・貼り付け">
+ </section>
+ <section id="transfer-stats">
+  <h3 id="transfer-caption"></h3>
+  <div><strong id="transfer-points"></strong><span id="transfer-stars"></span></div>
+  <small id="transfer-more"></small>
+ </section>
+ <section id="transfer-issued" hidden>
+  <label for="transfer-code">引き継ぎコード</label>
+  <input id="transfer-code" readonly autocomplete="off" spellcheck="false">
+  <small id="transfer-until"></small>
+ </section>
+ <p id="transfer-note"></p>
+ <p id="transfer-message" role="status" aria-live="polite"></p>
+ <button class="main" id="transfer-action"></button>
+ <button id="transfer-close">もどる</button>
 </dialog>
 <dialog id="cinema" aria-label="エンディング">
  <div id="clear-title">
@@ -231,12 +260,13 @@
 <script src="flock.js?v=107"></script>
 <script src="scene.js?v=110"></script>
 <script src="board.js?v=103"></script>
-<script src="play-log.js?v=108"></script>
+<script src="play-log.js?v=111"></script>
 <script src="share.js?v=109"></script>
 <script src="control-guide.js?v=103"></script>
 <script src="ending.js?v=111"></script>
-<script src="pad.js?v=110"></script>
+<script src="pad.js?v=111"></script>
 <script src="game.js?v=110"></script>
-<script src="sound-settings.js?v=103"></script>
+<script src="sound-settings.js?v=112"></script>
+<script src="transfer.js?v=111"></script>
 </body>
 </html>

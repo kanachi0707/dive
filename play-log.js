@@ -7,18 +7,22 @@ const playLog=(()=>{
  const names=['決めポーズ','みんなでダイブ','はぐれ5羽以内'];
  const dateFormat=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  let index=0,unsaved=false;
- function read(key,value){
-  if(!value){entries.delete(key);return}
-  try{
-   const e=JSON.parse(value),stage=voyage[e.stage-1];
+ function validEntry(e){
+   const stage=voyage[e?.stage-1];
    const flags=a=>Array.isArray(a)&&a.length===3&&a.every(x=>typeof x==='boolean');
    if(!stage||e.stage!==stage.number||!Number.isSafeInteger(e.time)||e.time<=0||e.time>8640000000000000||
       !Number.isInteger(e.score)||e.score<=0||e.score>stage.maxScore+kinds[HAWK].pt||e.score%10||
       !Number.isInteger(e.count)||e.count<0||e.count>stage.total||typeof e.guest!=='boolean'||
       (e.discovered!==undefined&&typeof e.discovered!=='boolean')||
       !flags(e.stars)||!flags(e.newStars)||typeof e.best!=='boolean'||typeof e.most!=='boolean'||
-      typeof e.firstCount!=='boolean')return;
-   entries.set(key,e)
+      typeof e.firstCount!=='boolean')return false;
+   return true
+ }
+ function read(key,value){
+  if(!value){entries.delete(key);return}
+  try{
+   const e=JSON.parse(value);
+   if(validEntry(e))entries.set(key,e)
   }catch{}
  }
  try{
@@ -35,6 +39,21 @@ const playLog=(()=>{
   for(const e of entries.values())if(e.stage===n&&beatsPeak(e.count,e.guest,top))top=e;
   return top
  }
+ // Keep every milestone, plus the 20 newest ordinary dives on each stage.
+ function trimRecent(){
+  const recent=new Map();
+  for(const [key,e] of entries){
+   if(e.best||e.most||e.firstCount||e.newStars.some(Boolean)||e.guest||e.discovered)continue;
+   if(!recent.has(e.stage))recent.set(e.stage,[]);
+   recent.get(e.stage).push([key,e.time])
+  }
+  for(const group of recent.values()){
+   group.sort((a,b)=>b[1]-a[1]||b[0].localeCompare(a[0]));
+   for(const [key] of group.slice(20)){
+    try{localStorage.removeItem(key);entries.delete(key)}catch{unsaved=true}
+   }
+  }
+ }
  function record(n,row,score,stars,team,guestStrayed=false){
   const count=regular(team).length,last=peak(n),best=score>row.best;
   const newStars=stars.map((ok,i)=>ok&&!row.stars[i]);
@@ -42,12 +61,11 @@ const playLog=(()=>{
   const firstCount=last===null,most=beatsPeak(count,guest,last);
   // A friend who strayed was discovered, but doesn't score unless they dived.
   const discovered=guest||guestStrayed;
-  if(!best&&!most&&!newStars.some(Boolean)&&!discovered)return;
   const time=Date.now();
   const entry={stage:n,time,score,stars,count,guest,discovered,newStars,best,most,firstCount};
   const key=prefix+time+'-'+crypto.getRandomValues(new Uint32Array(1))[0];
   entries.set(key,entry);
-  try{localStorage.setItem(key,JSON.stringify(entry))}catch{
+  try{localStorage.setItem(key,JSON.stringify(entry));trimRecent()}catch{
    unsaved=true;$('#save-warning').hidden=false
   }
  }
@@ -85,7 +103,8 @@ const playLog=(()=>{
    return label
   }));
   const history=[...entries.values()].filter(e=>e.stage===level.number).sort((a,b)=>b.time-a.time);
-  list.replaceChildren(...history.map(item));
+  list.replaceChildren();
+  if(history.length)list.append(tag('p','プレイ履歴　'+history.length+'件（新しい順）','log-total'),...history.map(item));
   if(!history.length){
    const text=row.best?'これまでの得点と星は引き継ぎました。次のダイブから日時と羽数を記録します。':
     level.number>unlockedStage()?'前のステージをクリアすると遊べます。':'初めてダイブすると、ここに記録が残ります。';
@@ -124,5 +143,6 @@ const playLog=(()=>{
   read(e.key,e.newValue);
   if(dialog.open)refresh()
  });
- return {get open(){return dialog.open},control,record,refresh}
+ return {get open(){return dialog.open},control,record,refresh,validEntry,prefix,trimRecent,
+  snapshot:()=>Array.from(entries,([key,e])=>[key.slice(prefix.length),e]),read}
 })();

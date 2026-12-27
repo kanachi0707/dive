@@ -50,7 +50,7 @@
   $('#sound-note').textContent=unsaved?'設定はこのページを開いている間だけ残ります。':
    !on?'全体の音がオフになっています。':
    !soundLevel('bgm')&&!soundLevel('se')?'BGMとSEの両方が消音中です。':
-   '設定はこの端末に自動で保存されます。'
+   ''
  }
  function update(channel){
   try{localStorage.setItem(key,JSON.stringify(soundLevels));unsaved=false}catch{unsaved=true}
@@ -78,6 +78,7 @@
  const show=()=>{render();dialog.showModal();dialog.scrollTop=0};
  $('#open-sound').onclick=show;
  $('#pause-sound').onclick=show;
+ $('#open-transfer').onclick=()=>{stopPreview();render();transfer.open()};
  $('#close-sound').onclick=()=>dialog.close();
  dialog.addEventListener('close',stopPreview);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open){stopPreview();render()}});

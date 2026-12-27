@@ -102,6 +102,7 @@ function pollPad(now){
  const call=state.boost>.2||!!pad.buttons[2]?.pressed;
  if(action||state.x||state.y||call)showPadHints(true);
  if(loadingScreen.busy)return;
+ if($('#transfer').open){if(action)transfer.control(action);return}
  if(endingMovie.open){if(action)endingMovie.control(action);return}
  if(playLog.open){if(action)playLog.control(action);return}
  if(mode==='play'&&!panel.open){

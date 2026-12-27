@@ -1,4 +1,6 @@
 test/
+/server/
+*.sqlite*
 node_modules/
 design/
 build.cjs

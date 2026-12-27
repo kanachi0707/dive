@@ -137,9 +137,10 @@ const transfer=(()=>{
   action.hidden=page==='done';action.disabled=false;
   close.textContent=page==='preview'?'入力に戻る':page==='done'?'とじる':'もどる';
   const note=$('#transfer-note');
+  $('#transfer-policy').hidden=page!=='save'&&page!=='load';
   if(page==='save'){
    const data=snapshot();stats(data,'この端末の記録');
-   note.textContent='スコア、星、出会った仲間とプレイ履歴を暗号化してサーバーに365日間保存します。\n記録を更新したら、もう一度保存して新しいコードを控えてね。';
+   note.textContent='サーバー保存は任意です。コード発行時に、スコア・星・出会った仲間・日時や羽数を含む履歴を端末で暗号化して送信します。保存した記録は365日間復元できます。';
    action.textContent='保存してコードを発行';
    if(!data.progress[0].best&&!data.met.length&&!data.log.length){
     action.disabled=true;message('仲間に出会うと保存できるよ。')
@@ -148,10 +149,10 @@ const transfer=(()=>{
    stats(issued.data,'保存しました');
    codeBox.value=issued.code;
    $('#transfer-until').textContent='有効期限　'+formatDate(issued.expires);
-   note.textContent='コードを端末の外にも控えてね。コードを知っている人は誰でも復元できるので、人には教えないでね。';
+   note.textContent='コードがあれば誰でも復元できます。人には教えず、端末の外にも控えてね。更新後は再保存してね。';
    action.textContent='コードをコピー'
   }else if(page==='load'){
-   note.textContent='保存したときのコードを入力してね。ハイフンは省略できます。確認するだけでは記録は変わりません。';
+   note.textContent='コードを入力してね。ハイフンは省略できます。確認時はコードから作った照合用の値を送信します。確認だけでは記録は変わりません。';
    action.textContent='記録を確認する'
   }else if(page==='preview'){
    stats(pending.data,formatDate(pending.created)+' の記録');
@@ -218,7 +219,7 @@ const transfer=(()=>{
  }
  function control(key){
   if(key==='back'||key==='start'){back();return}
-  const list=[...dialog.querySelectorAll('button:enabled,input:enabled')].filter(b=>b.offsetWidth&&!b.readOnly);
+  const list=[...dialog.querySelectorAll('button:enabled,input:enabled,a[href]')].filter(b=>b.offsetWidth&&!b.readOnly);
   const el=list.includes(document.activeElement)?document.activeElement:list[0];
   if(key==='accept'){if(el===input)action.click();else el.click()}
   else if(key==='previous'||key==='next')list[(list.indexOf(el)+(key==='next'?1:-1)+list.length)%list.length].focus();

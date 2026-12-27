@@ -36,7 +36,7 @@
 <meta name="twitter:description" content="南極の全10ステージで仲間を集めて、みんなで海へダイブ！ 星を集めながら100羽の大雪原を目指そう。">
 <meta name="twitter:image" content="https://dive.kanachi.art/image/OGP.jpg">
 <link rel="icon" type="image/svg+xml" href="micchi.svg?v=2">
-<link rel="stylesheet" href="game.css?v=115">
+<link rel="stylesheet" href="game.css?v=116">
 </head>
 <body data-mode="home">
 <section id="loading" aria-label="ゲームの読み込み">
@@ -75,7 +75,9 @@
 <h1>みっちーのあつめてダイブ</h1>
 <div class="best badge"><svg><use href="#crown"/></svg>合計 <span class="record">0</span><small>pt</small><i></i><svg class="star earned"><use href="#mission-star"/></svg><small id="home-stars">0 / 30</small></div>
 <nav><button class="main" id="start"><svg><use href="#play"/></svg>スタート</button>
-<button id="guide"><svg><use href="#book"/></svg>あそびかた</button></nav>
+<button id="guide"><svg><use href="#book"/></svg>あそびかた</button>
+<a id="home-policy" href="policy.html" target="_blank" rel="noopener noreferrer">利用規約・プライバシーポリシー ↗</a>
+</nav>
 </div>
 <section id="atlas" aria-label="ステージマップ">
  <button id="home-button">‹ タイトル</button>
@@ -165,7 +167,8 @@
 </div>
 <div class="credits">
   <a class="field-guide" href="https://www.kanachi.art/dive/" target="_blank" rel="noopener noreferrer">遊び方・攻略法・設定資料集 ↗</a>
-  <p class="version-note">Ver.1.11　2026.12.27 更新　プレイ履歴を拡充し、データ保存・引き継ぎを追加</p>
+  <a class="field-guide" id="guide-policy" href="policy.html" target="_blank" rel="noopener noreferrer">利用規約・プライバシーポリシー ↗</a>
+  <p class="version-note">Ver.1.12　2026.12.28 更新　利用規約などを掲載</p>
   <footer class="page-footer">
     <p>©再生の道／みっちー&こみっちー</p>
     <p>非公式／Created with AI</p>
@@ -220,7 +223,10 @@
   <input id="transfer-code" readonly autocomplete="off" spellcheck="false">
   <small id="transfer-until"></small>
  </section>
- <p id="transfer-note"></p>
+ <div id="transfer-info">
+  <p id="transfer-note"></p>
+  <a id="transfer-policy" href="policy.html#backup" target="_blank" rel="noopener noreferrer">利用規約・プライバシーポリシー ↗</a>
+ </div>
  <p id="transfer-message" role="status" aria-live="polite"></p>
  <button class="main" id="transfer-action"></button>
  <button id="transfer-close">もどる</button>
@@ -265,8 +271,8 @@
 <script src="control-guide.js?v=103"></script>
 <script src="ending.js?v=111"></script>
 <script src="pad.js?v=111"></script>
-<script src="game.js?v=110"></script>
+<script src="game.js?v=112"></script>
 <script src="sound-settings.js?v=112"></script>
-<script src="transfer.js?v=111"></script>
+<script src="transfer.js?v=112"></script>
 </body>
 </html>

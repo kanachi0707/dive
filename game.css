@@ -73,6 +73,26 @@ body:not([data-mode=home]) .credits{display:none}
 #guide-policy{display:block;width:fit-content;margin:.5em auto 0;padding:.25em 0}
 #home-policy,#transfer-policy{font:600 clamp(12px,1.65vmin,15px)/1.6 system-ui,sans-serif;text-underline-offset:.18em;white-space:nowrap}
 #home-policy{grid-column:1/-1;padding:.25em 1em;border-radius:2em;background:#123664da;color:white}
+#home nav:has(#install:not([hidden])){grid-template-columns:auto auto;column-gap:.75em}
+#home nav:has(#install:not([hidden])) #start{grid-column:1/-1}
+#home nav:has(#install:not([hidden])) :is(#guide,#install){font-size:max(12px,.91em);min-height:44px;padding-inline:.82em;gap:.32em}
+@media(max-height:550px) and (max-aspect-ratio:6/5){
+ #home nav:has(#install:not([hidden])){font-size:min(2.45dvh,4vw);row-gap:10px}
+}
+@media(max-height:550px) and (min-aspect-ratio:6/5){
+ #home nav:has(#install:not([hidden])){grid-template-columns:repeat(3,auto);font-size:min(3.1dvh,2.4vw)}
+ #home nav:has(#install:not([hidden])) #start{grid-column:auto}
+}
+#install-panel img{display:block;margin:0 auto .75em;border-radius:22%}
+#install-steps{text-align:left;margin:.9em auto 1.3em;padding-left:1.7em;font:600 clamp(15px,1.9vmin,18px)/1.65 system-ui,sans-serif}
+#install-steps li+li{margin-top:.55em}
+#install-steps li::marker{color:#1268ab;font-family:Pop,sans-serif}
+#close-install{min-width:8em;min-height:44px}
+@media(max-height:420px){
+ #install-panel img{display:none}
+ #install-steps{margin-block:.6em}
+ #close-install{margin-top:.45em}
+}
 #transfer-policy{display:inline-block;padding:.45em .1em 0;color:#145ca1}
 #home-policy:focus-visible,#transfer-policy:focus-visible{outline:3px solid #ffad32;outline-offset:2px}
 #headphones{grid-column:1/-1;border-top:1px solid #c7e1f1;margin-top:1em;font-size:.92em;overflow-wrap:anywhere}

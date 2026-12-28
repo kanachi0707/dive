@@ -127,7 +127,7 @@ function pollPad(now){
   else neighbor(item,items,action).focus();
   return
  }
- const dialog=$('#share-panel').open?$('#share-panel'):panel.open?panel:null;
+ const dialog=$('#install-panel').open?$('#install-panel'):$('#share-panel').open?$('#share-panel'):panel.open?panel:null;
  if(dialog===panel&&panel.classList.contains('instructions')){
   if(action==='up'||action==='down')$('#panel-body').scrollBy(0,action==='down'?80:-80);
   else if(action==='left'||action==='right')controlGuide.step(action==='left'?-1:1);

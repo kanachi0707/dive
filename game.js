@@ -266,7 +266,7 @@ function direction(){
  return [dx/mag,dy/mag]
 }
 addEventListener('keydown',e=>{
- if(loadingScreen.busy||e.ctrlKey||e.altKey||e.metaKey||endingMovie.open||panel.open||$('#sound-panel').open)return;
+ if(loadingScreen.busy||e.ctrlKey||e.altKey||e.metaKey||endingMovie.open||panel.open||$('#sound-panel').open||$('#install-panel').open)return;
  if(mode==='map'){if(!playLog.open)mapKeys(e);return}
  if(e.target.matches('button:focus-visible,a[href]')&&['Space','Enter'].includes(e.code))return;
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
